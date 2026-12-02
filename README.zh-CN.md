@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  使用 <a href="https://github.com/oneo-me/nsgo">NSGo</a> 构建的原生文件互传应用：在 macOS、Windows、Linux、iOS 和 Android 之间发现附近设备并发送文件、文件夹和消息，不需要服务器或账号。它使用 LocalSend 协议，可与官方 LocalSend 应用互传。
+  使用 <a href="https://github.com/nsgo-dev/nsgo">NSGo</a> 构建的原生文件互传应用：在 macOS、Windows、Linux、iOS 和 Android 之间发现附近设备并发送文件、文件夹和消息，不需要服务器或账号。它使用 LocalSend 协议，可与官方 LocalSend 应用互传。
 </p>
 
 <p align="center">

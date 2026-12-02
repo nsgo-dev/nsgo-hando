@@ -4,10 +4,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/oneo-me/nsgo/base"
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/icons/lucide"
-	"github.com/oneo-me/nsgo/ui"
+	"github.com/nsgo-dev/nsgo/base"
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"github.com/oneo-me/nsgo-localsend/internal/localsend"
 	"github.com/oneo-me/nsgo-localsend/locales"
@@ -74,7 +74,7 @@ func (a *app) incomingBody(cx *core.Scope) core.Node {
 	sender := core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10, Padding: core.Symmetric(8, 10),
 		CornerRadius: 10}, StyleFunc: ui.Filled(colors.Inset), Children: []core.Node{
 		deviceTile(cx, deviceIcon(req.Sender), true, 36),
-		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
+		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
 			core.Text{Content: req.Sender.Alias, MaxLines: 1, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
 			core.Text{Content: deviceTypeLabel(cx, req.Sender.DeviceType) + " · " + req.Sender.IP, MaxLines: 1, Style: core.Style{FontSize: 11},
 				StyleFunc: ui.Colored(colors.Muted)},
@@ -104,7 +104,7 @@ func (a *app) incomingBody(cx *core.Scope) core.Node {
 			ui.Checkbox{Checked: func() bool { return on }, OnChange: func(checked bool) { a.toggleIncoming(file.ID, checked) },
 				Label: file.FileName, TestID: "incoming-check"},
 			deviceTile(cx, fileIcon(file.FileName, file.FileType), false, 28),
-			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 0}, Children: []core.Node{
+			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 0}, Children: []core.Node{
 				core.Text{Content: file.FileName, MaxLines: 1, Style: ui.TypeBody, StyleFunc: ui.Colored(colors.Text)},
 				core.Text{Content: detail, MaxLines: 1, Style: core.Style{FontSize: 11}, StyleFunc: ui.Colored(colors.Muted)},
 			}},

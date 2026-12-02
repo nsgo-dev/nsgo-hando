@@ -1,6 +1,6 @@
 package main
 
-import "github.com/oneo-me/nsgo/core"
+import "github.com/nsgo-dev/nsgo/core"
 
 // appTheme is Hando's look: a calm green page, white cards and a
 // teal accent, in light and dark.

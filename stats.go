@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/oneo-me/nsgo/core"
+	"github.com/nsgo-dev/nsgo/core"
 )
 
 // The app counts its use in Umami in the one site it shares with the

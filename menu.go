@@ -3,9 +3,9 @@ package main
 import (
 	"slices"
 
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/desktop"
-	"github.com/oneo-me/nsgo/updater"
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/desktop"
+	"github.com/nsgo-dev/nsgo/updater"
 
 	"github.com/oneo-me/nsgo-localsend/locales"
 )

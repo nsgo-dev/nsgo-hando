@@ -49,7 +49,7 @@ export const links = {
   changelog: `${repo}/blob/main/CHANGELOG.md`,
   blog: 'https://oneo.me',
   x: 'https://x.com/oneo666',
-  nsgo: 'https://github.com/oneo-me/nsgo',
+  nsgo: 'https://github.com/nsgo-dev/nsgo',
 };
 
 export type PlatformId = 'macos' | 'windows' | 'linux' | 'android' | 'ios';
