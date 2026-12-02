@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/Icon.png" alt="Hando" width="128">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/banner/zh-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset=".github/banner/zh-light.webp">
+    <img src=".github/banner/zh-light.webp" alt="Hando — 局域网内的跨平台私密文件互传" width="100%">
+  </picture>
 </p>
 
 <h1 align="center">Hando</h1>

@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/Icon.png" alt="Hando" width="128">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/banner/en-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset=".github/banner/en-light.webp">
+    <img src=".github/banner/en-light.webp" alt="Hando — Private file sharing across your local network" width="100%">
+  </picture>
 </p>
 
 <h1 align="center">Hando</h1>
