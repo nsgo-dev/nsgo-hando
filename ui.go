@@ -3,9 +3,9 @@ package main
 import (
 	"strings"
 
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/icons/lucide"
-	"github.com/oneo-me/nsgo/ui"
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"github.com/oneo-me/nsgo-localsend/internal/localsend"
 	"github.com/oneo-me/nsgo-localsend/locales"
@@ -124,7 +124,7 @@ func (a *app) titleRow(cx *core.Scope, page string) core.Node {
 	l := locales.For(cx)
 	colors := ui.ColorsOf(cx)
 	children := []core.Node{core.Text{ContentFunc: func() string { return a.titleOf(cx, page) }, Role: core.RoleHeader, MaxLines: 1,
-		Style: core.Style{FontSize: 34, LineHeight: 41, FontWeight: ui.Bold, FlexGrow: 1, FlexShrink: 1}, StyleFunc: ui.Colored(colors.Text)}}
+		Style: core.Style{FontSize: 34, LineHeight: 41, FontWeight: ui.Bold, FlexGrow: 1, FlexShrink: core.Shrink(1)}, StyleFunc: ui.Colored(colors.Text)}}
 	switch page {
 	case "nearby":
 		children = append(children, glassButton(cx, func() *core.SVG {
@@ -150,7 +150,7 @@ func glassButton(cx *core.Scope, icon func() *core.SVG, label string, disabled f
 		disabled = func() bool { return false }
 	}
 	return ui.Press{OnPress: press, Disabled: disabled, Label: label, TestID: testID, Scale: 0.92,
-		Style: core.Style{Width: core.Pt(44), Height: core.Pt(44), CornerRadius: 22, FlexShrink: 0, AlignItems: core.AlignCenter,
+		Style: core.Style{Width: core.Pt(44), Height: core.Pt(44), CornerRadius: 22, FlexShrink: core.NoShrink, AlignItems: core.AlignCenter,
 			JustifyContent: core.JustifyCenter, GlassEffect: core.GlassRegular, BackdropFilters: []core.Filter{core.Blur(24)}},
 		StyleFunc: func() core.Style { return core.Style{Background: ui.Alpha(colors.Surface(), 0.55)} },
 		Children:  []core.Node{ui.IconOf(icon, 20, colors.Text)}}
@@ -187,7 +187,7 @@ func (a *app) titleOf(cx *core.Scope, page string) string {
 func (a *app) headerTitle(cx *core.Scope) core.Node {
 	colors := ui.ColorsOf(cx)
 	return core.Text{ContentFunc: func() string { return a.pageTitle(cx) }, Role: core.RoleHeader, MaxLines: 1,
-		Style: ui.TypeTitle.Merge(core.Style{FlexShrink: 1}), StyleFunc: ui.Colored(colors.Text)}
+		Style: ui.TypeTitle.Merge(core.Style{FlexShrink: core.Shrink(1)}), StyleFunc: ui.Colored(colors.Text)}
 }
 
 // headerActions are the chosen page's buttons.
@@ -220,7 +220,7 @@ func (a *app) headerActions(cx *core.Scope) []core.Node {
 func (a *app) refreshButton(cx *core.Scope) core.Node {
 	l := locales.For(cx)
 	colors := ui.ColorsOf(cx)
-	return ui.IconButton{Icon: lucide.RefreshCw, IconFunc: func() *core.SVG {
+	return ui.IconButton{Icon: func() *core.SVG {
 		if a.refreshing.Get() {
 			return lucide.LoaderCircle()
 		}
@@ -308,7 +308,7 @@ func (a *app) sidebarFooter(cx *core.Scope) core.Node {
 		return colors.Up()
 	}
 	return core.View{OnPress: func(core.PressEvent) { a.page.Set("settings") }, Role: core.RoleButton, Label: locales.Settings(cx), TestID: "sidebar-device",
-		Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10, FlexShrink: 0, Width: core.Pct(100), MinWidth: core.Pt(0),
+		Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10, FlexShrink: core.NoShrink, Width: core.Pct(100), MinWidth: core.Pt(0),
 			Padding: core.Symmetric(8, 10), CornerRadius: 10, BorderWidth: 1, BorderCurve: core.BorderCurveContinuous, Transition: cardMotion},
 		StyleFunc: func() core.Style {
 			return core.Style{Background: colors.Surface(), BorderColor: colors.Border(), Shadows: ui.FinOf(cx).Raised().Shadows,
@@ -316,13 +316,13 @@ func (a *app) sidebarFooter(cx *core.Scope) core.Node {
 				Active: &core.Style{Background: colors.Hover().Over(colors.Surface())}}
 		}, Children: []core.Node{
 			deviceTile(cx, deviceIconForSelf(a.dtype), true, 34),
-			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 3}, Children: []core.Node{
+			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 3}, Children: []core.Node{
 				core.Text{ContentFunc: func() string { return a.settings.Get().Alias }, MaxLines: 1,
-					Style: ui.TypeLabel.Merge(core.Style{FlexShrink: 1, MinWidth: core.Pt(0)}), StyleFunc: ui.Colored(colors.Text)},
+					Style: ui.TypeLabel.Merge(core.Style{FlexShrink: core.Shrink(1), MinWidth: core.Pt(0)}), StyleFunc: ui.Colored(colors.Text)},
 				core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6, MinWidth: core.Pt(0)}, Children: []core.Node{
-					core.View{Style: core.Style{Width: core.Pt(6), Height: core.Pt(6), CornerRadius: 3, FlexShrink: 0}, StyleFunc: ui.Filled(statusColor)},
+					core.View{Style: core.Style{Width: core.Pt(6), Height: core.Pt(6), CornerRadius: 3, FlexShrink: core.NoShrink}, StyleFunc: ui.Filled(statusColor)},
 					core.Text{ContentFunc: status, MaxLines: 1, Style: core.Style{FontSize: 11, LineHeight: 14, FontVariant: core.FontTabularNums,
-						FlexShrink: 1, MinWidth: core.Pt(0)}, StyleFunc: ui.Colored(colors.Muted)},
+						FlexShrink: core.Shrink(1), MinWidth: core.Pt(0)}, StyleFunc: ui.Colored(colors.Muted)},
 				}},
 			}},
 			ui.IconOf(lucide.ChevronRight, 14, colors.Faint),
@@ -392,7 +392,7 @@ func deviceTile(cx *core.Scope, icon func() *core.SVG, accent bool, size core.Po
 	if size == 0 {
 		size = 38
 	}
-	return core.View{Style: core.Style{Width: core.Pt(size), Height: core.Pt(size), FlexShrink: 0, CornerRadius: size * 0.28,
+	return core.View{Style: core.Style{Width: core.Pt(size), Height: core.Pt(size), FlexShrink: core.NoShrink, CornerRadius: size * 0.28,
 		AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter}, StyleFunc: func() core.Style {
 		colors := ui.ColorsOf(cx)
 		if accent {

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/nsgotest"
 	"github.com/oneo-me/nsgo-localsend/internal/localsend"
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/nsgotest"
 )
 
 func TestMain(m *testing.M) { nsgotest.Main(m) }
@@ -107,6 +107,8 @@ func TestMacMenu(t *testing.T) {
 		t.Fatal("Settings… did not open settings")
 	}
 	app.ChooseMenu("View", "Show Sidebar")
+	// The sidebar slides away rather than unmounting at once.
+	app.Advance(time.Second)
 	if app.Exists("id:nav-settings") {
 		t.Fatal("the sidebar is still shown")
 	}

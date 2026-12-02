@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/oneo-me/nsgo/base"
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/icons/lucide"
-	"github.com/oneo-me/nsgo/ui"
+	"github.com/nsgo-dev/nsgo/base"
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"github.com/oneo-me/nsgo-localsend/internal/localsend"
 	"github.com/oneo-me/nsgo-localsend/locales"
@@ -142,7 +142,7 @@ func (a *app) sendFileRow(cx *core.Scope, f sendFile) core.Node {
 	return core.View{TestID: "send-file-" + f.ID, Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8, Padding: core.Symmetric(5, 6),
 		CornerRadius: 8}, StyleFunc: ui.Filled(colors.Inset), Children: []core.Node{
 		deviceTile(cx, fileIcon(f.Name, f.MIME), false, 30),
-		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 0}, Children: []core.Node{
+		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 0}, Children: []core.Node{
 			core.Text{Content: name, MaxLines: 1, Style: ui.TypeBody, StyleFunc: ui.Colored(colors.Text)},
 			core.Text{Content: func() string {
 				if f.Text {

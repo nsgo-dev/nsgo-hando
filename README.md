@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  A native file sharing app built with <a href="https://github.com/oneo-me/nsgo">NSGo</a>: find nearby devices and send files, folders and messages across macOS, Windows, Linux, iOS and Android, without a server or an account. It speaks the LocalSend protocol, so it works with the official LocalSend apps.
+  A native file sharing app built with <a href="https://github.com/nsgo-dev/nsgo">NSGo</a>: find nearby devices and send files, folders and messages across macOS, Windows, Linux, iOS and Android, without a server or an account. It speaks the LocalSend protocol, so it works with the official LocalSend apps.
 </p>
 
 <p align="center">

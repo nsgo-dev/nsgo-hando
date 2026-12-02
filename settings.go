@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/oneo-me/nsgo/base"
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/icons/lucide"
-	"github.com/oneo-me/nsgo/ui"
-	"github.com/oneo-me/nsgo/updater"
+	"github.com/nsgo-dev/nsgo/base"
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
+	"github.com/nsgo-dev/nsgo/ui"
+	"github.com/nsgo-dev/nsgo/updater"
 
 	"github.com/oneo-me/nsgo-localsend/internal/localsend"
 	"github.com/oneo-me/nsgo-localsend/locales"
@@ -85,7 +85,7 @@ func (a *app) settingsText(cx *core.Scope, title, detail string) core.Node {
 		text = append(text, core.Text{Content: detail, MaxLines: 3, Style: core.Style{FontSize: ts.detail, LineHeight: ts.detail + 4},
 			StyleFunc: ui.Colored(colors.Muted)})
 	}
-	return core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 2}, Children: text}
+	return core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: text}
 }
 
 // settingsRowStyle is a row's box: its height, gutter and layout.
@@ -98,7 +98,7 @@ func settingsRowStyle(cx *core.Scope) core.Style {
 func (a *app) settingsRow(cx *core.Scope, title, detail string, control core.Node) core.Node {
 	children := []core.Node{a.settingsText(cx, title, detail)}
 	if control != nil {
-		children = append(children, core.View{Style: core.Style{FlexShrink: 0}, Children: []core.Node{control}})
+		children = append(children, core.View{Style: core.Style{FlexShrink: core.NoShrink}, Children: []core.Node{control}})
 	}
 	return core.View{Style: settingsRowStyle(cx), Children: children}
 }
@@ -116,12 +116,12 @@ func (a *app) settingsValue(cx *core.Scope, value func() string) core.Node {
 func (a *app) settingsField(cx *core.Scope, title string, field base.Input, trailing ...core.Node) core.Node {
 	colors := ui.ColorsOf(cx)
 	ts := settingsTypeOf(cx)
-	field.Style = core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(60), FontSize: ts.title, TextAlign: core.TextAlignEnd}
+	field.Style = core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(60), FontSize: ts.title, TextAlign: core.TextAlignEnd}
 	field.StyleFunc = func() core.Style {
 		return core.Style{Color: colors.Muted(), PlaceholderColor: colors.Faint(), CaretColor: colors.Accent(), SelectionColor: cx.Palette().Selection}
 	}
 	children := []core.Node{
-		core.Text{Content: title, MaxLines: 1, Style: core.Style{FontSize: ts.title, FlexShrink: 0}, StyleFunc: ui.Colored(colors.Text)},
+		core.Text{Content: title, MaxLines: 1, Style: core.Style{FontSize: ts.title, FlexShrink: core.NoShrink}, StyleFunc: ui.Colored(colors.Text)},
 		field,
 	}
 	return core.View{Style: settingsRowStyle(cx), Children: append(children, trailing...)}
@@ -213,7 +213,7 @@ func (a *app) networkSettings(cx *core.Scope) core.Node {
 		return l.ServerRunning("0.0.0.0:" + strconv.Itoa(a.selfDevice().Port))
 	}
 	statusRow := core.View{Style: settingsRowStyle(cx), Children: []core.Node{
-		core.View{Style: core.Style{Width: core.Pt(8), Height: core.Pt(8), CornerRadius: 4, FlexShrink: 0}, StyleFunc: func() core.Style {
+		core.View{Style: core.Style{Width: core.Pt(8), Height: core.Pt(8), CornerRadius: 4, FlexShrink: core.NoShrink}, StyleFunc: func() core.Style {
 			switch {
 			case a.offline, a.serverErr.Get() != "":
 				return core.Style{Background: colors.Danger()}
@@ -222,7 +222,7 @@ func (a *app) networkSettings(cx *core.Scope) core.Node {
 			}
 			return core.Style{Background: colors.Up()}
 		}},
-		core.Text{ContentFunc: status, MaxLines: 2, Style: core.Style{FontSize: ts.title, FlexGrow: 1, FlexShrink: 1}, StyleFunc: ui.Colored(colors.Text)},
+		core.Text{ContentFunc: status, MaxLines: 2, Style: core.Style{FontSize: ts.title, FlexGrow: 1, FlexShrink: core.Shrink(1)}, StyleFunc: ui.Colored(colors.Text)},
 		core.Show{When: func() bool { return a.serverErr.Get() != "" }, Then: func(cx *core.Scope) core.Node {
 			return ui.Button{Text: l.Retry(), Variant: ui.ButtonSecondary, Size: ui.SizeSmall, OnPress: a.restartNode, TestID: "retry-server"}
 		}},
@@ -284,7 +284,7 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 		OnPress: func(core.PressEvent) { a.chooseReceiveDir() },
 		Style:   settingsRowStyle(cx), StyleFunc: func() core.Style { return core.Style{Active: &core.Style{Background: colors.Pressed()}} },
 		Children: []core.Node{
-			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
+			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
 				core.Text{Content: l.ReceiveFolder(), Style: core.Style{FontSize: ts.title, LineHeight: ts.title + 5}, StyleFunc: ui.Colored(colors.Text)},
 				core.Text{ContentFunc: func() string {
 					if dir := a.settings.Get().ReceiveDir; dir != "" {
@@ -293,7 +293,7 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 					return defaultReceiveDir(a.cx)
 				}, MaxLines: 2, Style: core.Style{FontSize: ts.detail, LineHeight: ts.detail + 4, FontFamily: ui.Mono}, StyleFunc: ui.Colored(colors.Muted)},
 			}},
-			core.Text{Content: l.ChooseFolderShort(), MaxLines: 1, TestID: "settings-choose-folder", Style: core.Style{FontSize: ts.title, FlexShrink: 0},
+			core.Text{Content: l.ChooseFolderShort(), MaxLines: 1, TestID: "settings-choose-folder", Style: core.Style{FontSize: ts.title, FlexShrink: core.NoShrink},
 				StyleFunc: ui.Colored(colors.Muted)},
 			ui.IconOf(lucide.ChevronRight, ts.title-2, colors.Faint),
 		}}

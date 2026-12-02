@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/icons/lucide"
-	"github.com/oneo-me/nsgo/ui"
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"github.com/oneo-me/nsgo-localsend/locales"
 )
@@ -133,7 +133,7 @@ func (a *app) transferCard(cx *core.Scope, t *transfer) core.Node {
 	var body []core.Node
 	body = append(body, core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10}, Children: []core.Node{
 		deviceTile(cx, icon, t.Direction == "receive", 38),
-		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
+		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
 			core.Text{Content: title, MaxLines: 1, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
 			core.Text{Content: detail, MaxLines: 1, Style: core.Style{FontSize: 11}, StyleFunc: ui.Colored(colors.Muted)},
 		}},
@@ -184,7 +184,7 @@ func finalStatus(status string) bool {
 func statusVariant(status string) ui.BadgeVariant {
 	switch status {
 	case statusCompleted:
-		return ui.BadgeAccent
+		return ui.BadgeSuccess
 	case statusFailed, statusDeclined:
 		return ui.BadgeDanger
 	case statusCancelled:
@@ -192,7 +192,7 @@ func statusVariant(status string) ui.BadgeVariant {
 	case statusWaiting:
 		return ui.BadgeWarn
 	case statusActive, statusArchiving:
-		return ui.BadgeInfo
+		return ui.BadgeAccent
 	}
 	return ui.BadgeNeutral
 }

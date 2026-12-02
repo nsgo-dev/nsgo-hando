@@ -4,9 +4,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/oneo-me/nsgo/core"
-	"github.com/oneo-me/nsgo/icons/lucide"
-	"github.com/oneo-me/nsgo/ui"
+	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/icons/lucide"
+	"github.com/nsgo-dev/nsgo/ui"
 
 	"github.com/oneo-me/nsgo-localsend/internal/localsend"
 	"github.com/oneo-me/nsgo-localsend/locales"
@@ -69,10 +69,10 @@ func (a *app) ownCardBody(cx *core.Scope) core.Node {
 		Children: []core.Node{
 			core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 12}, Children: []core.Node{
 				deviceTile(cx, deviceIconForSelf(a.dtype), true, 46),
-				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
+				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
 					core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8}, Children: []core.Node{
 						core.Text{ContentFunc: func() string { return a.settings.Get().Alias }, MaxLines: 1,
-							Style: ui.TypeTitle.Merge(core.Style{FlexShrink: 1}), StyleFunc: ui.Colored(colors.Text)},
+							Style: ui.TypeTitle.Merge(core.Style{FlexShrink: core.Shrink(1)}), StyleFunc: ui.Colored(colors.Text)},
 						ui.Badge{Text: l.You(), Variant: ui.BadgeAccent},
 					}},
 					core.Text{ContentFunc: func() string {
@@ -88,7 +88,7 @@ func (a *app) ownCardBody(cx *core.Scope) core.Node {
 			core.View{Style: core.Style{Direction: core.Row, Wrap: core.Wrap, AlignItems: core.AlignCenter, Gap: 8}, Children: a.addresses(cx)},
 			core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8}, Children: []core.Node{
 				statusDot(cx, statusColor, func() bool { return !a.offline && a.serverErr.Get() == "" && a.nodeReady.Get() }),
-				core.Text{ContentFunc: status, MaxLines: 1, Style: ui.TypeCaption.Merge(core.Style{FlexShrink: 1}), StyleFunc: ui.Colored(colors.Muted)},
+				core.Text{ContentFunc: status, MaxLines: 1, Style: ui.TypeCaption.Merge(core.Style{FlexShrink: core.Shrink(1)}), StyleFunc: ui.Colored(colors.Muted)},
 				core.View{Style: core.Style{FlexGrow: 1}},
 				ui.Badge{TextFunc: func() string {
 					if a.settings.Get().Protocol == localsend.ProtocolHTTPS {
@@ -125,7 +125,7 @@ func (a *app) addresses(cx *core.Scope) []core.Node {
 		}})
 	}
 	out = append(out, core.Text{Content: shortFingerprint(self.Fingerprint), MaxLines: 1,
-		Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums, FlexShrink: 1}, StyleFunc: ui.Colored(colors.Faint)})
+		Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums, FlexShrink: core.Shrink(1)}, StyleFunc: ui.Colored(colors.Faint)})
 	return out
 }
 
@@ -164,7 +164,7 @@ func (a *app) banner(cx *core.Scope, tint core.Color, fg func() core.Color, icon
 		return core.Style{Background: tint, BorderColor: ui.Mix(tint, colors.Border(), 0.6)}
 	}, Children: []core.Node{
 		core.View{Style: core.Style{Padding: core.All(4), Margin: core.Edges{Top: 2}}, Children: []core.Node{ui.IconOf(icon, 16, fg)}},
-		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
+		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
 			core.Text{Content: title, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
 			core.Text{Content: detail, Style: ui.TypeCaption, StyleFunc: ui.Colored(fg)},
 		}},
@@ -246,7 +246,7 @@ func (a *app) deviceCard(cx *core.Scope, d localsend.Device) core.Node {
 		}, Children: []core.Node{
 			core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10}, Children: []core.Node{
 				deviceTile(cx, deviceIcon(d), up, 40),
-				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: 1, MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
+				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
 					core.Text{Content: device.Alias, MaxLines: 1, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
 					core.Text{Content: model + " · " + deviceTypeLabel(cx, d.DeviceType), MaxLines: 1, Style: core.Style{FontSize: 11},
 						StyleFunc: ui.Colored(colors.Muted)},
