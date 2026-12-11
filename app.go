@@ -178,6 +178,8 @@ type app struct {
 
 // Root is the app.
 func Root(cx *core.Scope) core.Node {
+	// Touch-sized controls and sheets on phones, and the platform's own switches wherever it has one, Android's included.
+	ui.SetAdapt(cx, ui.Adapt{Touch: ui.TouchAuto, Compact: ui.CompactAuto, System: ui.SystemOn})
 	a := newApp(cx)
 	return core.Dynamic(func(cx *core.Scope) core.Node {
 		i18n.Language(cx)

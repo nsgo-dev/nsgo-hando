@@ -34,6 +34,8 @@ func In(locale string) Messages { return Messages{lang: Catalog.Match(locale)} }
 // For returns the messages in the language the app shows under cx
 // (i18n.Language), their times as the user reads them; a binding that
 // says them follows both as they change.
+//
+//go:noinline
 func For(cx *core.Scope) Messages {
 	msgs := In(i18n.Language(cx))
 	msgs.hc = cx.Env().LocaleSettings().HourCycle
@@ -41,8 +43,8 @@ func For(cx *core.Scope) Messages {
 }
 
 // Parameters names the parameters of each message that has some, by
-// its method, for the TSX declarations of the messages
-// (tsx.RegisterMessages).
+// its method, for code that calls the messages by name, such as a
+// binding that declares them to another language.
 var Parameters = map[string][]string{
 	"OnlineCount":      {"count"},
 	"SendTo":           {"name"},
@@ -367,561 +369,31 @@ var keyOfText = [numTexts]string{
 }
 
 // textsEn are the messages without arguments in en.
-var textsEn = i18n.NewTexts(""+
-	"Hando"+
-	"Private file sharing on your local network"+
-	"Nearby"+
-	"Transfers"+
-	"Settings"+
-	"Nearby devices"+
-	"Transfers"+
-	"Settings"+
-	"This device"+
-	"You"+
-	"Online"+
-	"Offline"+
-	"No devices nearby"+
-	"Make sure the other device is on the same Wi-Fi and has Hando or LocalSend open."+
-	"Refresh"+
-	"Searching the local network…"+
-	"Send"+
-	"Choose files"+
-	"Choose folder"+
-	"Message"+
-	"Write a message…"+
-	"No files chosen yet"+
-	"Choose files or a folder, or write a message."+
-	"Release to add the files"+
-	"Choose a device to send the dropped files to."+
-	"Remove"+
-	"Clear"+
-	"Cancel"+
-	"Accept"+
-	"Decline"+
-	"Incoming files"+
-	"Accept the transfer?"+
-	"No files selected."+
-	"Accept selected"+
-	"Enter PIN"+
-	"PIN"+
-	"That PIN was not accepted."+
-	"Waiting"+
-	"Transferring"+
-	"Receiving"+
-	"Sending"+
-	"Compressing"+
-	"Completed"+
-	"Failed"+
-	"Cancelled"+
-	"Declined"+
-	"The received folder could not be compressed."+
-	"No transfers yet"+
-	"Files you send or receive show here with their progress."+
-	"In progress"+
-	"History"+
-	"Clear history"+
-	"Identity"+
-	"The name nearby devices see."+
-	"Device name"+
-	"My device"+
-	"Device type"+
-	"Desktop"+
-	"Mobile"+
-	"Web"+
-	"Server"+
-	"Network"+
-	"Where other devices reach this one."+
-	"Port"+
-	"LocalSend devices use 53317 by default. Both devices must use the same port."+
-	"Encryption"+
-	"HTTPS encrypts transfers. Turn it off to work with older setups."+
-	"On (HTTPS)"+
-	"Off (HTTP)"+
-	"Receive PIN"+
-	"Ask senders for this PIN before they can send files. Leave empty for none."+
-	"None"+
-	"Receiving"+
-	"Where and how received files are saved."+
-	"Quick save"+
-	"Accept files from favorite devices without asking."+
-	"Save received files to"+
-	"App folder"+
-	"Choose…"+
-	"Use default"+
-	"Verify checksums"+
-	"Reject a file whose SHA-256 does not match what the sender offered."+
-	"Appearance"+
-	"How the app looks and speaks."+
-	"Appearance"+
-	"Follow system"+
-	"Light"+
-	"Dark"+
-	"Language"+
-	"Follow system"+
-	"English"+
-	"简体中文"+
-	"Privacy"+
-	"Send usage statistics"+
-	"Send which pages are opened and for how long, with no personal data, devices or files, to help improve Hando."+
-	"About"+
-	"LocalSend protocol"+
-	"Version"+
-	"Fingerprint"+
-	"The receiver could not start"+
-	"Receiver is off"+
-	"Apply"+
-	"Saved"+
-	"Favorite"+
-	"Remove favorite"+
-	"Favorites"+
-	"Devices"+
-	"Activity"+
-	"App"+
-	"History cleared"+
-	"Searching the local network…"+
-	"The receiver asked for a PIN."+
-	"The receiver is busy with another transfer."+
-	"The receiver declined the transfer."+
-	"The receiver needs none of the files."+
-	"The transfer was cancelled."+
-	"Settings"+
-	"Toggle sidebar"+
-	"Close"+
-	"Retry"+
-	"Message"+
-	"Text message"+
-	"A native file sharing app built with NSGo, compatible with LocalSend."+
-	"Open"+
-	"Share"+
-	"Open folder"+
-	"Local network"+
-	"Resize sidebar"+
-	"That folder cannot be used on this platform."+
-	"Browser build"+
-	"Receiving and device discovery need native sockets. Use the desktop, iOS or Android app to move files."+
-	"Settings…"+
-	"Check for Updates…"+
-	"Edit"+
-	"View"+
-	"Window"+
-	"Show Sidebar",
+var textsEn = i18n.NewTexts("HandoPrivate file sharing on your local networkNearbyTransfersSettingsNearby devicesTransfersSettingsThis deviceYouOnlineOfflineNo devices nearbyMake sure the other device is on the same Wi-Fi and has Hando or LocalSend open.RefreshSearching the local network…SendChoose filesChoose folderMessageWrite a message…No files chosen yetChoose files or a folder, or write a message.Release to add the filesChoose a device to send the dropped files to.RemoveClearCancelAcceptDeclineIncoming filesAccept the transfer?No files selected.Accept selectedEnter PINPINThat PIN was not accepted.WaitingTransferringReceivingSendingCompressingCompletedFailedCancelledDeclinedThe received folder could not be compressed.No transfers yetFiles you send or receive show here with their progress.In progressHistoryClear historyIdentityThe name nearby devices see.Device nameMy deviceDevice typeDesktopMobileWebServerNetworkWhere other devices reach this one.PortLocalSend devices use 53317 by default. Both devices must use the same port.EncryptionHTTPS encrypts transfers. Turn it off to work with older setups.On (HTTPS)Off (HTTP)Receive PINAsk senders for this PIN before they can send files. Leave empty for none.NoneReceivingWhere and how received files are saved.Quick saveAccept files from favorite devices without asking.Save received files toApp folderChoose…Use defaultVerify checksumsReject a file whose SHA-256 does not match what the sender offered.AppearanceHow the app looks and speaks.AppearanceFollow systemLightDarkLanguageFollow systemEnglish简体中文PrivacySend usage statisticsSend which pages are opened and for how long, with no personal data, devices or files, to help improve Hando.AboutLocalSend protocolVersionFingerprintThe receiver could not startReceiver is offApplySavedFavoriteRemove favoriteFavoritesDevicesActivityAppHistory clearedSearching the local network…The receiver asked for a PIN.The receiver is busy with another transfer.The receiver declined the transfer.The receiver needs none of the files.The transfer was cancelled.SettingsToggle sidebarCloseRetryMessageText messageA native file sharing app built with NSGo, compatible with LocalSend.OpenShareOpen folderLocal networkResize sidebarThat folder cannot be used on this platform.Browser buildReceiving and device discovery need native sockets. Use the desktop, iOS or Android app to move files.Settings…Check for Updates…EditViewWindowShow Sidebar",
 	[]uint16{
-		5,
-		42,
-		6,
-		9,
-		8,
-		14,
-		9,
-		8,
-		11,
-		3,
-		6,
-		7,
-		17,
-		80,
-		7,
-		30,
-		4,
-		12,
-		13,
-		7,
-		18,
-		19,
-		45,
-		24,
-		45,
-		6,
-		5,
-		6,
-		6,
-		7,
-		14,
-		20,
-		18,
-		15,
-		9,
-		3,
-		26,
-		7,
-		12,
-		9,
-		7,
-		11,
-		9,
-		6,
-		9,
-		8,
-		44,
-		16,
-		56,
-		11,
-		7,
-		13,
-		8,
-		28,
-		11,
-		9,
-		11,
-		7,
-		6,
-		3,
-		6,
-		7,
-		35,
-		4,
-		76,
-		10,
-		64,
-		10,
-		10,
-		11,
-		74,
-		4,
-		9,
-		39,
-		10,
-		50,
-		22,
-		10,
-		9,
-		11,
-		16,
-		67,
-		10,
-		29,
-		10,
-		13,
-		5,
-		4,
-		8,
-		13,
-		7,
-		12,
-		7,
-		21,
-		109,
-		5,
-		18,
-		7,
-		11,
-		28,
-		15,
-		5,
-		5,
-		8,
-		15,
-		9,
-		7,
-		8,
-		3,
-		15,
-		30,
-		29,
-		43,
-		35,
-		37,
-		27,
-		8,
-		14,
-		5,
-		5,
-		7,
-		12,
-		69,
-		4,
-		5,
-		11,
-		13,
-		14,
-		44,
-		13,
-		102,
-		11,
-		20,
-		4,
-		4,
-		6,
-		12,
+		5, 42, 6, 9, 8, 14, 9, 8, 11, 3, 6, 7, 17, 80, 7, 30,
+		4, 12, 13, 7, 18, 19, 45, 24, 45, 6, 5, 6, 6, 7, 14, 20,
+		18, 15, 9, 3, 26, 7, 12, 9, 7, 11, 9, 6, 9, 8, 44, 16,
+		56, 11, 7, 13, 8, 28, 11, 9, 11, 7, 6, 3, 6, 7, 35, 4,
+		76, 10, 64, 10, 10, 11, 74, 4, 9, 39, 10, 50, 22, 10, 9, 11,
+		16, 67, 10, 29, 10, 13, 5, 4, 8, 13, 7, 12, 7, 21, 109, 5,
+		18, 7, 11, 28, 15, 5, 5, 8, 15, 9, 7, 8, 3, 15, 30, 29,
+		43, 35, 37, 27, 8, 14, 5, 5, 7, 12, 69, 4, 5, 11, 13, 14,
+		44, 13, 102, 11, 20, 4, 4, 6, 12,
 	})
 
 // textsZhHans are the messages without arguments in zh-Hans.
-var textsZhHans = i18n.NewTexts(""+
-	"Hando"+
-	"在局域网内私密地传输文件"+
-	"附近"+
-	"传输"+
-	"设置"+
-	"附近设备"+
-	"传输"+
-	"设置"+
-	"本机"+
-	"你"+
-	"在线"+
-	"离线"+
-	"附近没有设备"+
-	"请确认另一台设备连接了同一个 Wi-Fi，并已打开 Hando 或 LocalSend。"+
-	"刷新"+
-	"正在搜索局域网…"+
-	"发送"+
-	"选择文件"+
-	"选择文件夹"+
-	"文字消息"+
-	"写一条消息…"+
-	"还没有选择文件"+
-	"选择文件或文件夹，也可以写一条消息。"+
-	"松开以添加这些文件"+
-	"选择一台设备来发送拖入的文件。"+
-	"移除"+
-	"清空"+
-	"取消"+
-	"接收"+
-	"拒绝"+
-	"收到文件"+
-	"接收这次传输吗？"+
-	"没有选择文件。"+
-	"接收所选文件"+
-	"输入 PIN"+
-	"PIN"+
-	"PIN 不正确。"+
-	"等待中"+
-	"传输中"+
-	"接收中"+
-	"发送中"+
-	"正在压缩"+
-	"已完成"+
-	"失败"+
-	"已取消"+
-	"已拒绝"+
-	"无法压缩接收到的文件夹。"+
-	"还没有传输"+
-	"你发送或接收的文件会在这里显示进度。"+
-	"进行中"+
-	"历史记录"+
-	"清空历史记录"+
-	"设备身份"+
-	"附近设备看到的名称。"+
-	"设备名称"+
-	"我的设备"+
-	"设备类型"+
-	"桌面设备"+
-	"移动设备"+
-	"网页"+
-	"服务器"+
-	"网络"+
-	"其他设备连接本机的方式。"+
-	"端口"+
-	"LocalSend 设备默认使用 53317。两台设备必须使用相同端口。"+
-	"加密"+
-	"HTTPS 会加密传输。关闭后可兼容较旧的设置。"+
-	"开启（HTTPS）"+
-	"关闭（HTTP）"+
-	"接收 PIN"+
-	"发送方需要输入此 PIN 才能发送文件。留空表示不要求。"+
-	"无"+
-	"接收"+
-	"接收的文件保存在哪里，以及如何处理。"+
-	"快速保存"+
-	"自动接收收藏设备发来的文件，不再询问。"+
-	"接收文件保存到"+
-	"应用文件夹"+
-	"选择…"+
-	"使用默认文件夹"+
-	"校验文件"+
-	"收到文件的 SHA-256 与发送方不一致时拒绝该文件。"+
-	"外观"+
-	"应用的显示方式和语言。"+
-	"外观"+
-	"跟随系统"+
-	"浅色"+
-	"深色"+
-	"语言"+
-	"跟随系统"+
-	"English"+
-	"简体中文"+
-	"隐私"+
-	"发送使用统计"+
-	"发送打开了哪些页面及使用时长，不含个人信息、设备或文件，帮助改进 Hando。"+
-	"关于"+
-	"LocalSend 协议"+
-	"版本"+
-	"指纹"+
-	"接收服务无法启动"+
-	"接收服务未启动"+
-	"应用"+
-	"已保存"+
-	"收藏"+
-	"取消收藏"+
-	"收藏"+
-	"设备"+
-	"活动"+
-	"应用"+
-	"历史记录已清空"+
-	"正在搜索局域网…"+
-	"接收方要求输入 PIN。"+
-	"接收方正在处理另一次传输。"+
-	"接收方拒绝了这次传输。"+
-	"接收方不需要这些文件。"+
-	"传输已取消。"+
-	"设置"+
-	"显示或隐藏侧边栏"+
-	"关闭"+
-	"重试"+
-	"消息"+
-	"文字消息"+
-	"使用 NSGo 构建的原生文件互传应用，与 LocalSend 兼容。"+
-	"打开"+
-	"分享"+
-	"打开文件夹"+
-	"局域网"+
-	"调整侧边栏宽度"+
-	"此平台无法使用该文件夹。"+
-	"网页版本"+
-	"接收文件与发现设备需要原生网络套接字。请使用桌面、iOS 或 Android 应用传输文件。"+
-	"设置…"+
-	"检查更新…"+
-	"编辑"+
-	"显示"+
-	"窗口"+
-	"显示侧边栏",
+var textsZhHans = i18n.NewTexts("Hando在局域网内私密地传输文件附近传输设置附近设备传输设置本机你在线离线附近没有设备请确认另一台设备连接了同一个 Wi-Fi，并已打开 Hando 或 LocalSend。刷新正在搜索局域网…发送选择文件选择文件夹文字消息写一条消息…还没有选择文件选择文件或文件夹，也可以写一条消息。松开以添加这些文件选择一台设备来发送拖入的文件。移除清空取消接收拒绝收到文件接收这次传输吗？没有选择文件。接收所选文件输入 PINPINPIN 不正确。等待中传输中接收中发送中正在压缩已完成失败已取消已拒绝无法压缩接收到的文件夹。还没有传输你发送或接收的文件会在这里显示进度。进行中历史记录清空历史记录设备身份附近设备看到的名称。设备名称我的设备设备类型桌面设备移动设备网页服务器网络其他设备连接本机的方式。端口LocalSend 设备默认使用 53317。两台设备必须使用相同端口。加密HTTPS 会加密传输。关闭后可兼容较旧的设置。开启（HTTPS）关闭（HTTP）接收 PIN发送方需要输入此 PIN 才能发送文件。留空表示不要求。无接收接收的文件保存在哪里，以及如何处理。快速保存自动接收收藏设备发来的文件，不再询问。接收文件保存到应用文件夹选择…使用默认文件夹校验文件收到文件的 SHA-256 与发送方不一致时拒绝该文件。外观应用的显示方式和语言。外观跟随系统浅色深色语言跟随系统English简体中文隐私发送使用统计发送打开了哪些页面及使用时长，不含个人信息、设备或文件，帮助改进 Hando。关于LocalSend 协议版本指纹接收服务无法启动接收服务未启动应用已保存收藏取消收藏收藏设备活动应用历史记录已清空正在搜索局域网…接收方要求输入 PIN。接收方正在处理另一次传输。接收方拒绝了这次传输。接收方不需要这些文件。传输已取消。设置显示或隐藏侧边栏关闭重试消息文字消息使用 NSGo 构建的原生文件互传应用，与 LocalSend 兼容。打开分享打开文件夹局域网调整侧边栏宽度此平台无法使用该文件夹。网页版本接收文件与发现设备需要原生网络套接字。请使用桌面、iOS 或 Android 应用传输文件。设置…检查更新…编辑显示窗口显示侧边栏",
 	[]uint16{
-		5,
-		36,
-		6,
-		6,
-		6,
-		12,
-		6,
-		6,
-		6,
-		3,
-		6,
-		6,
-		18,
-		86,
-		6,
-		24,
-		6,
-		12,
-		15,
-		12,
-		18,
-		21,
-		54,
-		27,
-		45,
-		6,
-		6,
-		6,
-		6,
-		6,
-		12,
-		24,
-		21,
-		18,
-		10,
-		3,
-		16,
-		9,
-		9,
-		9,
-		9,
-		12,
-		9,
-		6,
-		9,
-		9,
-		36,
-		15,
-		54,
-		9,
-		12,
-		18,
-		12,
-		30,
-		12,
-		12,
-		12,
-		12,
-		12,
-		6,
-		9,
-		6,
-		36,
-		6,
-		76,
-		6,
-		60,
-		17,
-		16,
-		10,
-		74,
-		3,
-		6,
-		54,
-		12,
-		57,
-		21,
-		15,
-		9,
-		21,
-		12,
-		66,
-		6,
-		33,
-		6,
-		12,
-		6,
-		6,
-		6,
-		12,
-		7,
-		12,
-		6,
-		18,
-		105,
-		6,
-		16,
-		6,
-		6,
-		24,
-		21,
-		6,
-		9,
-		6,
-		12,
-		6,
-		6,
-		6,
-		6,
-		21,
-		24,
-		28,
-		39,
-		33,
-		33,
-		18,
-		6,
-		24,
-		6,
-		6,
-		6,
-		12,
-		71,
-		6,
-		6,
-		15,
-		9,
-		21,
-		36,
-		12,
-		112,
-		9,
-		15,
-		6,
-		6,
-		6,
-		15,
+		5, 36, 6, 6, 6, 12, 6, 6, 6, 3, 6, 6, 18, 86, 6, 24,
+		6, 12, 15, 12, 18, 21, 54, 27, 45, 6, 6, 6, 6, 6, 12, 24,
+		21, 18, 10, 3, 16, 9, 9, 9, 9, 12, 9, 6, 9, 9, 36, 15,
+		54, 9, 12, 18, 12, 30, 12, 12, 12, 12, 12, 6, 9, 6, 36, 6,
+		76, 6, 60, 17, 16, 10, 74, 3, 6, 54, 12, 57, 21, 15, 9, 21,
+		12, 66, 6, 33, 6, 12, 6, 6, 6, 12, 7, 12, 6, 18, 105, 6,
+		16, 6, 6, 24, 21, 6, 9, 6, 12, 6, 6, 6, 6, 21, 24, 28,
+		39, 33, 33, 18, 6, 24, 6, 6, 6, 12, 71, 6, 6, 15, 9, 21,
+		36, 12, 112, 9, 15, 6, 6, 6, 15,
 	})
 
 // texts returns the messages without arguments in lang, nil for a
@@ -942,6 +414,8 @@ var suppliedTexts = map[string]*[numTexts]string{}
 
 // text says the message without arguments at i in the language of msgs,
 // else of the languages it falls back to, else of the source.
+//
+//go:noinline
 func (msgs Messages) text(i int) string {
 	if i18n.IsPseudo(msgs.lang) {
 		return i18n.Pseudo(msgs.lang, textsEn.At(i))
@@ -959,6 +433,14 @@ func (msgs Messages) text(i int) string {
 			}
 		}
 	}
+}
+
+// textFor says the message without arguments at i in the language the app
+// shows under cx.
+//
+//go:noinline
+func textFor(cx *core.Scope, i int) string {
+	return In(i18n.Language(cx)).text(i)
 }
 
 // Supply adds the messages t has in lang to the catalog, over its own.
@@ -1034,98 +516,98 @@ func (msgs Messages) arg(s string) string {
 // in the language the app shows under cx.
 //
 // The app's name, which its packages list it under in each language.
-func AppName(cx *core.Scope) string { return For(cx).AppName() }
+func AppName(cx *core.Scope) string { return textFor(cx, textAppName) }
 
 // AppName is the package's AppName in the language of msgs.
 func (msgs Messages) AppName() string { return msgs.text(textAppName) }
 
 // Tagline says "Private file sharing on your local network"
 // in the language the app shows under cx.
-func Tagline(cx *core.Scope) string { return For(cx).Tagline() }
+func Tagline(cx *core.Scope) string { return textFor(cx, textTagline) }
 
 // Tagline is the package's Tagline in the language of msgs.
 func (msgs Messages) Tagline() string { return msgs.text(textTagline) }
 
 // TabNearby says "Nearby"
 // in the language the app shows under cx.
-func TabNearby(cx *core.Scope) string { return For(cx).TabNearby() }
+func TabNearby(cx *core.Scope) string { return textFor(cx, textTabNearby) }
 
 // TabNearby is the package's TabNearby in the language of msgs.
 func (msgs Messages) TabNearby() string { return msgs.text(textTabNearby) }
 
 // TabTransfers says "Transfers"
 // in the language the app shows under cx.
-func TabTransfers(cx *core.Scope) string { return For(cx).TabTransfers() }
+func TabTransfers(cx *core.Scope) string { return textFor(cx, textTabTransfers) }
 
 // TabTransfers is the package's TabTransfers in the language of msgs.
 func (msgs Messages) TabTransfers() string { return msgs.text(textTabTransfers) }
 
 // TabSettings says "Settings"
 // in the language the app shows under cx.
-func TabSettings(cx *core.Scope) string { return For(cx).TabSettings() }
+func TabSettings(cx *core.Scope) string { return textFor(cx, textTabSettings) }
 
 // TabSettings is the package's TabSettings in the language of msgs.
 func (msgs Messages) TabSettings() string { return msgs.text(textTabSettings) }
 
 // Nearby says "Nearby devices"
 // in the language the app shows under cx.
-func Nearby(cx *core.Scope) string { return For(cx).Nearby() }
+func Nearby(cx *core.Scope) string { return textFor(cx, textNearby) }
 
 // Nearby is the package's Nearby in the language of msgs.
 func (msgs Messages) Nearby() string { return msgs.text(textNearby) }
 
 // Transfers says "Transfers"
 // in the language the app shows under cx.
-func Transfers(cx *core.Scope) string { return For(cx).Transfers() }
+func Transfers(cx *core.Scope) string { return textFor(cx, textTransfers) }
 
 // Transfers is the package's Transfers in the language of msgs.
 func (msgs Messages) Transfers() string { return msgs.text(textTransfers) }
 
 // Settings says "Settings"
 // in the language the app shows under cx.
-func Settings(cx *core.Scope) string { return For(cx).Settings() }
+func Settings(cx *core.Scope) string { return textFor(cx, textSettings) }
 
 // Settings is the package's Settings in the language of msgs.
 func (msgs Messages) Settings() string { return msgs.text(textSettings) }
 
 // ThisDevice says "This device"
 // in the language the app shows under cx.
-func ThisDevice(cx *core.Scope) string { return For(cx).ThisDevice() }
+func ThisDevice(cx *core.Scope) string { return textFor(cx, textThisDevice) }
 
 // ThisDevice is the package's ThisDevice in the language of msgs.
 func (msgs Messages) ThisDevice() string { return msgs.text(textThisDevice) }
 
 // You says "You"
 // in the language the app shows under cx.
-func You(cx *core.Scope) string { return For(cx).You() }
+func You(cx *core.Scope) string { return textFor(cx, textYou) }
 
 // You is the package's You in the language of msgs.
 func (msgs Messages) You() string { return msgs.text(textYou) }
 
 // Online says "Online"
 // in the language the app shows under cx.
-func Online(cx *core.Scope) string { return For(cx).Online() }
+func Online(cx *core.Scope) string { return textFor(cx, textOnline) }
 
 // Online is the package's Online in the language of msgs.
 func (msgs Messages) Online() string { return msgs.text(textOnline) }
 
 // Offline says "Offline"
 // in the language the app shows under cx.
-func Offline(cx *core.Scope) string { return For(cx).Offline() }
+func Offline(cx *core.Scope) string { return textFor(cx, textOffline) }
 
 // Offline is the package's Offline in the language of msgs.
 func (msgs Messages) Offline() string { return msgs.text(textOffline) }
 
 // NearbyEmpty says "No devices nearby"
 // in the language the app shows under cx.
-func NearbyEmpty(cx *core.Scope) string { return For(cx).NearbyEmpty() }
+func NearbyEmpty(cx *core.Scope) string { return textFor(cx, textNearbyEmpty) }
 
 // NearbyEmpty is the package's NearbyEmpty in the language of msgs.
 func (msgs Messages) NearbyEmpty() string { return msgs.text(textNearbyEmpty) }
 
 // NearbyEmptyDetail says "Make sure the other device is on the same Wi-Fi and has Hando or LocalSend open."
 // in the language the app shows under cx.
-func NearbyEmptyDetail(cx *core.Scope) string { return For(cx).NearbyEmptyDetail() }
+func NearbyEmptyDetail(cx *core.Scope) string { return textFor(cx, textNearbyEmptyDetail) }
 
 // NearbyEmptyDetail is the package's NearbyEmptyDetail in the language of msgs.
 func (msgs Messages) NearbyEmptyDetail() string { return msgs.text(textNearbyEmptyDetail) }
@@ -1180,21 +662,21 @@ func (msgs Messages) OnlineCount(count int) string {
 
 // Refresh says "Refresh"
 // in the language the app shows under cx.
-func Refresh(cx *core.Scope) string { return For(cx).Refresh() }
+func Refresh(cx *core.Scope) string { return textFor(cx, textRefresh) }
 
 // Refresh is the package's Refresh in the language of msgs.
 func (msgs Messages) Refresh() string { return msgs.text(textRefresh) }
 
 // Refreshing says "Searching the local network…"
 // in the language the app shows under cx.
-func Refreshing(cx *core.Scope) string { return For(cx).Refreshing() }
+func Refreshing(cx *core.Scope) string { return textFor(cx, textRefreshing) }
 
 // Refreshing is the package's Refreshing in the language of msgs.
 func (msgs Messages) Refreshing() string { return msgs.text(textRefreshing) }
 
 // Send says "Send"
 // in the language the app shows under cx.
-func Send(cx *core.Scope) string { return For(cx).Send() }
+func Send(cx *core.Scope) string { return textFor(cx, textSend) }
 
 // Send is the package's Send in the language of msgs.
 func (msgs Messages) Send() string { return msgs.text(textSend) }
@@ -1223,56 +705,56 @@ func (msgs Messages) SendTo(name string) string {
 
 // ChooseFiles says "Choose files"
 // in the language the app shows under cx.
-func ChooseFiles(cx *core.Scope) string { return For(cx).ChooseFiles() }
+func ChooseFiles(cx *core.Scope) string { return textFor(cx, textChooseFiles) }
 
 // ChooseFiles is the package's ChooseFiles in the language of msgs.
 func (msgs Messages) ChooseFiles() string { return msgs.text(textChooseFiles) }
 
 // ChooseFolder says "Choose folder"
 // in the language the app shows under cx.
-func ChooseFolder(cx *core.Scope) string { return For(cx).ChooseFolder() }
+func ChooseFolder(cx *core.Scope) string { return textFor(cx, textChooseFolder) }
 
 // ChooseFolder is the package's ChooseFolder in the language of msgs.
 func (msgs Messages) ChooseFolder() string { return msgs.text(textChooseFolder) }
 
 // AddMessage says "Message"
 // in the language the app shows under cx.
-func AddMessage(cx *core.Scope) string { return For(cx).AddMessage() }
+func AddMessage(cx *core.Scope) string { return textFor(cx, textAddMessage) }
 
 // AddMessage is the package's AddMessage in the language of msgs.
 func (msgs Messages) AddMessage() string { return msgs.text(textAddMessage) }
 
 // MessagePlaceholder says "Write a message…"
 // in the language the app shows under cx.
-func MessagePlaceholder(cx *core.Scope) string { return For(cx).MessagePlaceholder() }
+func MessagePlaceholder(cx *core.Scope) string { return textFor(cx, textMessagePlaceholder) }
 
 // MessagePlaceholder is the package's MessagePlaceholder in the language of msgs.
 func (msgs Messages) MessagePlaceholder() string { return msgs.text(textMessagePlaceholder) }
 
 // NoFilesYet says "No files chosen yet"
 // in the language the app shows under cx.
-func NoFilesYet(cx *core.Scope) string { return For(cx).NoFilesYet() }
+func NoFilesYet(cx *core.Scope) string { return textFor(cx, textNoFilesYet) }
 
 // NoFilesYet is the package's NoFilesYet in the language of msgs.
 func (msgs Messages) NoFilesYet() string { return msgs.text(textNoFilesYet) }
 
 // NoFilesYetDetail says "Choose files or a folder, or write a message."
 // in the language the app shows under cx.
-func NoFilesYetDetail(cx *core.Scope) string { return For(cx).NoFilesYetDetail() }
+func NoFilesYetDetail(cx *core.Scope) string { return textFor(cx, textNoFilesYetDetail) }
 
 // NoFilesYetDetail is the package's NoFilesYetDetail in the language of msgs.
 func (msgs Messages) NoFilesYetDetail() string { return msgs.text(textNoFilesYetDetail) }
 
 // DropToAdd says "Release to add the files"
 // in the language the app shows under cx.
-func DropToAdd(cx *core.Scope) string { return For(cx).DropToAdd() }
+func DropToAdd(cx *core.Scope) string { return textFor(cx, textDropToAdd) }
 
 // DropToAdd is the package's DropToAdd in the language of msgs.
 func (msgs Messages) DropToAdd() string { return msgs.text(textDropToAdd) }
 
 // DropChooseDevice says "Choose a device to send the dropped files to."
 // in the language the app shows under cx.
-func DropChooseDevice(cx *core.Scope) string { return For(cx).DropChooseDevice() }
+func DropChooseDevice(cx *core.Scope) string { return textFor(cx, textDropChooseDevice) }
 
 // DropChooseDevice is the package's DropChooseDevice in the language of msgs.
 func (msgs Messages) DropChooseDevice() string { return msgs.text(textDropChooseDevice) }
@@ -1317,7 +799,7 @@ func (msgs Messages) FilesSelected(count int) string {
 
 // Remove says "Remove"
 // in the language the app shows under cx.
-func Remove(cx *core.Scope) string { return For(cx).Remove() }
+func Remove(cx *core.Scope) string { return textFor(cx, textRemove) }
 
 // Remove is the package's Remove in the language of msgs.
 func (msgs Messages) Remove() string { return msgs.text(textRemove) }
@@ -1346,35 +828,35 @@ func (msgs Messages) RemoveFile(name string) string {
 
 // Clear says "Clear"
 // in the language the app shows under cx.
-func Clear(cx *core.Scope) string { return For(cx).Clear() }
+func Clear(cx *core.Scope) string { return textFor(cx, textClear) }
 
 // Clear is the package's Clear in the language of msgs.
 func (msgs Messages) Clear() string { return msgs.text(textClear) }
 
 // Cancel says "Cancel"
 // in the language the app shows under cx.
-func Cancel(cx *core.Scope) string { return For(cx).Cancel() }
+func Cancel(cx *core.Scope) string { return textFor(cx, textCancel) }
 
 // Cancel is the package's Cancel in the language of msgs.
 func (msgs Messages) Cancel() string { return msgs.text(textCancel) }
 
 // Accept says "Accept"
 // in the language the app shows under cx.
-func Accept(cx *core.Scope) string { return For(cx).Accept() }
+func Accept(cx *core.Scope) string { return textFor(cx, textAccept) }
 
 // Accept is the package's Accept in the language of msgs.
 func (msgs Messages) Accept() string { return msgs.text(textAccept) }
 
 // Decline says "Decline"
 // in the language the app shows under cx.
-func Decline(cx *core.Scope) string { return For(cx).Decline() }
+func Decline(cx *core.Scope) string { return textFor(cx, textDecline) }
 
 // Decline is the package's Decline in the language of msgs.
 func (msgs Messages) Decline() string { return msgs.text(textDecline) }
 
 // IncomingTitle says "Incoming files"
 // in the language the app shows under cx.
-func IncomingTitle(cx *core.Scope) string { return For(cx).IncomingTitle() }
+func IncomingTitle(cx *core.Scope) string { return textFor(cx, textIncomingTitle) }
 
 // IncomingTitle is the package's IncomingTitle in the language of msgs.
 func (msgs Messages) IncomingTitle() string { return msgs.text(textIncomingTitle) }
@@ -1444,28 +926,28 @@ func (msgs Messages) IncomingDetail(count int, size string) string {
 
 // IncomingQuestion says "Accept the transfer?"
 // in the language the app shows under cx.
-func IncomingQuestion(cx *core.Scope) string { return For(cx).IncomingQuestion() }
+func IncomingQuestion(cx *core.Scope) string { return textFor(cx, textIncomingQuestion) }
 
 // IncomingQuestion is the package's IncomingQuestion in the language of msgs.
 func (msgs Messages) IncomingQuestion() string { return msgs.text(textIncomingQuestion) }
 
 // IncomingEmpty says "No files selected."
 // in the language the app shows under cx.
-func IncomingEmpty(cx *core.Scope) string { return For(cx).IncomingEmpty() }
+func IncomingEmpty(cx *core.Scope) string { return textFor(cx, textIncomingEmpty) }
 
 // IncomingEmpty is the package's IncomingEmpty in the language of msgs.
 func (msgs Messages) IncomingEmpty() string { return msgs.text(textIncomingEmpty) }
 
 // AcceptSelected says "Accept selected"
 // in the language the app shows under cx.
-func AcceptSelected(cx *core.Scope) string { return For(cx).AcceptSelected() }
+func AcceptSelected(cx *core.Scope) string { return textFor(cx, textAcceptSelected) }
 
 // AcceptSelected is the package's AcceptSelected in the language of msgs.
 func (msgs Messages) AcceptSelected() string { return msgs.text(textAcceptSelected) }
 
 // PinTitle says "Enter PIN"
 // in the language the app shows under cx.
-func PinTitle(cx *core.Scope) string { return For(cx).PinTitle() }
+func PinTitle(cx *core.Scope) string { return textFor(cx, textPinTitle) }
 
 // PinTitle is the package's PinTitle in the language of msgs.
 func (msgs Messages) PinTitle() string { return msgs.text(textPinTitle) }
@@ -1494,14 +976,14 @@ func (msgs Messages) PinDescription(name string) string {
 
 // PinPlaceholder says "PIN"
 // in the language the app shows under cx.
-func PinPlaceholder(cx *core.Scope) string { return For(cx).PinPlaceholder() }
+func PinPlaceholder(cx *core.Scope) string { return textFor(cx, textPinPlaceholder) }
 
 // PinPlaceholder is the package's PinPlaceholder in the language of msgs.
 func (msgs Messages) PinPlaceholder() string { return msgs.text(textPinPlaceholder) }
 
 // PinWrong says "That PIN was not accepted."
 // in the language the app shows under cx.
-func PinWrong(cx *core.Scope) string { return For(cx).PinWrong() }
+func PinWrong(cx *core.Scope) string { return textFor(cx, textPinWrong) }
 
 // PinWrong is the package's PinWrong in the language of msgs.
 func (msgs Messages) PinWrong() string { return msgs.text(textPinWrong) }
@@ -1530,63 +1012,63 @@ func (msgs Messages) Waiting(name string) string {
 
 // WaitingShort says "Waiting"
 // in the language the app shows under cx.
-func WaitingShort(cx *core.Scope) string { return For(cx).WaitingShort() }
+func WaitingShort(cx *core.Scope) string { return textFor(cx, textWaitingShort) }
 
 // WaitingShort is the package's WaitingShort in the language of msgs.
 func (msgs Messages) WaitingShort() string { return msgs.text(textWaitingShort) }
 
 // Active says "Transferring"
 // in the language the app shows under cx.
-func Active(cx *core.Scope) string { return For(cx).Active() }
+func Active(cx *core.Scope) string { return textFor(cx, textActive) }
 
 // Active is the package's Active in the language of msgs.
 func (msgs Messages) Active() string { return msgs.text(textActive) }
 
 // Receiving says "Receiving"
 // in the language the app shows under cx.
-func Receiving(cx *core.Scope) string { return For(cx).Receiving() }
+func Receiving(cx *core.Scope) string { return textFor(cx, textReceiving) }
 
 // Receiving is the package's Receiving in the language of msgs.
 func (msgs Messages) Receiving() string { return msgs.text(textReceiving) }
 
 // Sending says "Sending"
 // in the language the app shows under cx.
-func Sending(cx *core.Scope) string { return For(cx).Sending() }
+func Sending(cx *core.Scope) string { return textFor(cx, textSending) }
 
 // Sending is the package's Sending in the language of msgs.
 func (msgs Messages) Sending() string { return msgs.text(textSending) }
 
 // Compressing says "Compressing"
 // in the language the app shows under cx.
-func Compressing(cx *core.Scope) string { return For(cx).Compressing() }
+func Compressing(cx *core.Scope) string { return textFor(cx, textCompressing) }
 
 // Compressing is the package's Compressing in the language of msgs.
 func (msgs Messages) Compressing() string { return msgs.text(textCompressing) }
 
 // Completed says "Completed"
 // in the language the app shows under cx.
-func Completed(cx *core.Scope) string { return For(cx).Completed() }
+func Completed(cx *core.Scope) string { return textFor(cx, textCompleted) }
 
 // Completed is the package's Completed in the language of msgs.
 func (msgs Messages) Completed() string { return msgs.text(textCompleted) }
 
 // Failed says "Failed"
 // in the language the app shows under cx.
-func Failed(cx *core.Scope) string { return For(cx).Failed() }
+func Failed(cx *core.Scope) string { return textFor(cx, textFailed) }
 
 // Failed is the package's Failed in the language of msgs.
 func (msgs Messages) Failed() string { return msgs.text(textFailed) }
 
 // Cancelled says "Cancelled"
 // in the language the app shows under cx.
-func Cancelled(cx *core.Scope) string { return For(cx).Cancelled() }
+func Cancelled(cx *core.Scope) string { return textFor(cx, textCancelled) }
 
 // Cancelled is the package's Cancelled in the language of msgs.
 func (msgs Messages) Cancelled() string { return msgs.text(textCancelled) }
 
 // Declined says "Declined"
 // in the language the app shows under cx.
-func Declined(cx *core.Scope) string { return For(cx).Declined() }
+func Declined(cx *core.Scope) string { return textFor(cx, textDeclined) }
 
 // Declined is the package's Declined in the language of msgs.
 func (msgs Messages) Declined() string { return msgs.text(textDeclined) }
@@ -1661,266 +1143,268 @@ func (msgs Messages) TransferError(name string, error_ string) string {
 
 // ArchiveFailed says "The received folder could not be compressed."
 // in the language the app shows under cx.
-func ArchiveFailed(cx *core.Scope) string { return For(cx).ArchiveFailed() }
+func ArchiveFailed(cx *core.Scope) string { return textFor(cx, textArchiveFailed) }
 
 // ArchiveFailed is the package's ArchiveFailed in the language of msgs.
 func (msgs Messages) ArchiveFailed() string { return msgs.text(textArchiveFailed) }
 
 // NoTransfers says "No transfers yet"
 // in the language the app shows under cx.
-func NoTransfers(cx *core.Scope) string { return For(cx).NoTransfers() }
+func NoTransfers(cx *core.Scope) string { return textFor(cx, textNoTransfers) }
 
 // NoTransfers is the package's NoTransfers in the language of msgs.
 func (msgs Messages) NoTransfers() string { return msgs.text(textNoTransfers) }
 
 // NoTransfersDetail says "Files you send or receive show here with their progress."
 // in the language the app shows under cx.
-func NoTransfersDetail(cx *core.Scope) string { return For(cx).NoTransfersDetail() }
+func NoTransfersDetail(cx *core.Scope) string { return textFor(cx, textNoTransfersDetail) }
 
 // NoTransfersDetail is the package's NoTransfersDetail in the language of msgs.
 func (msgs Messages) NoTransfersDetail() string { return msgs.text(textNoTransfersDetail) }
 
 // ActiveTransfers says "In progress"
 // in the language the app shows under cx.
-func ActiveTransfers(cx *core.Scope) string { return For(cx).ActiveTransfers() }
+func ActiveTransfers(cx *core.Scope) string { return textFor(cx, textActiveTransfers) }
 
 // ActiveTransfers is the package's ActiveTransfers in the language of msgs.
 func (msgs Messages) ActiveTransfers() string { return msgs.text(textActiveTransfers) }
 
 // History says "History"
 // in the language the app shows under cx.
-func History(cx *core.Scope) string { return For(cx).History() }
+func History(cx *core.Scope) string { return textFor(cx, textHistory) }
 
 // History is the package's History in the language of msgs.
 func (msgs Messages) History() string { return msgs.text(textHistory) }
 
 // ClearHistory says "Clear history"
 // in the language the app shows under cx.
-func ClearHistory(cx *core.Scope) string { return For(cx).ClearHistory() }
+func ClearHistory(cx *core.Scope) string { return textFor(cx, textClearHistory) }
 
 // ClearHistory is the package's ClearHistory in the language of msgs.
 func (msgs Messages) ClearHistory() string { return msgs.text(textClearHistory) }
 
 // SettingsIdentity says "Identity"
 // in the language the app shows under cx.
-func SettingsIdentity(cx *core.Scope) string { return For(cx).SettingsIdentity() }
+func SettingsIdentity(cx *core.Scope) string { return textFor(cx, textSettingsIdentity) }
 
 // SettingsIdentity is the package's SettingsIdentity in the language of msgs.
 func (msgs Messages) SettingsIdentity() string { return msgs.text(textSettingsIdentity) }
 
 // SettingsIdentityDetail says "The name nearby devices see."
 // in the language the app shows under cx.
-func SettingsIdentityDetail(cx *core.Scope) string { return For(cx).SettingsIdentityDetail() }
+func SettingsIdentityDetail(cx *core.Scope) string { return textFor(cx, textSettingsIdentityDetail) }
 
 // SettingsIdentityDetail is the package's SettingsIdentityDetail in the language of msgs.
 func (msgs Messages) SettingsIdentityDetail() string { return msgs.text(textSettingsIdentityDetail) }
 
 // Alias says "Device name"
 // in the language the app shows under cx.
-func Alias(cx *core.Scope) string { return For(cx).Alias() }
+func Alias(cx *core.Scope) string { return textFor(cx, textAlias) }
 
 // Alias is the package's Alias in the language of msgs.
 func (msgs Messages) Alias() string { return msgs.text(textAlias) }
 
 // AliasPlaceholder says "My device"
 // in the language the app shows under cx.
-func AliasPlaceholder(cx *core.Scope) string { return For(cx).AliasPlaceholder() }
+func AliasPlaceholder(cx *core.Scope) string { return textFor(cx, textAliasPlaceholder) }
 
 // AliasPlaceholder is the package's AliasPlaceholder in the language of msgs.
 func (msgs Messages) AliasPlaceholder() string { return msgs.text(textAliasPlaceholder) }
 
 // DeviceType says "Device type"
 // in the language the app shows under cx.
-func DeviceType(cx *core.Scope) string { return For(cx).DeviceType() }
+func DeviceType(cx *core.Scope) string { return textFor(cx, textDeviceType) }
 
 // DeviceType is the package's DeviceType in the language of msgs.
 func (msgs Messages) DeviceType() string { return msgs.text(textDeviceType) }
 
 // DeviceTypeDesktop says "Desktop"
 // in the language the app shows under cx.
-func DeviceTypeDesktop(cx *core.Scope) string { return For(cx).DeviceTypeDesktop() }
+func DeviceTypeDesktop(cx *core.Scope) string { return textFor(cx, textDeviceTypeDesktop) }
 
 // DeviceTypeDesktop is the package's DeviceTypeDesktop in the language of msgs.
 func (msgs Messages) DeviceTypeDesktop() string { return msgs.text(textDeviceTypeDesktop) }
 
 // DeviceTypeMobile says "Mobile"
 // in the language the app shows under cx.
-func DeviceTypeMobile(cx *core.Scope) string { return For(cx).DeviceTypeMobile() }
+func DeviceTypeMobile(cx *core.Scope) string { return textFor(cx, textDeviceTypeMobile) }
 
 // DeviceTypeMobile is the package's DeviceTypeMobile in the language of msgs.
 func (msgs Messages) DeviceTypeMobile() string { return msgs.text(textDeviceTypeMobile) }
 
 // DeviceTypeWeb says "Web"
 // in the language the app shows under cx.
-func DeviceTypeWeb(cx *core.Scope) string { return For(cx).DeviceTypeWeb() }
+func DeviceTypeWeb(cx *core.Scope) string { return textFor(cx, textDeviceTypeWeb) }
 
 // DeviceTypeWeb is the package's DeviceTypeWeb in the language of msgs.
 func (msgs Messages) DeviceTypeWeb() string { return msgs.text(textDeviceTypeWeb) }
 
 // DeviceTypeServer says "Server"
 // in the language the app shows under cx.
-func DeviceTypeServer(cx *core.Scope) string { return For(cx).DeviceTypeServer() }
+func DeviceTypeServer(cx *core.Scope) string { return textFor(cx, textDeviceTypeServer) }
 
 // DeviceTypeServer is the package's DeviceTypeServer in the language of msgs.
 func (msgs Messages) DeviceTypeServer() string { return msgs.text(textDeviceTypeServer) }
 
 // SettingsNetwork says "Network"
 // in the language the app shows under cx.
-func SettingsNetwork(cx *core.Scope) string { return For(cx).SettingsNetwork() }
+func SettingsNetwork(cx *core.Scope) string { return textFor(cx, textSettingsNetwork) }
 
 // SettingsNetwork is the package's SettingsNetwork in the language of msgs.
 func (msgs Messages) SettingsNetwork() string { return msgs.text(textSettingsNetwork) }
 
 // SettingsNetworkDetail says "Where other devices reach this one."
 // in the language the app shows under cx.
-func SettingsNetworkDetail(cx *core.Scope) string { return For(cx).SettingsNetworkDetail() }
+func SettingsNetworkDetail(cx *core.Scope) string { return textFor(cx, textSettingsNetworkDetail) }
 
 // SettingsNetworkDetail is the package's SettingsNetworkDetail in the language of msgs.
 func (msgs Messages) SettingsNetworkDetail() string { return msgs.text(textSettingsNetworkDetail) }
 
 // Port says "Port"
 // in the language the app shows under cx.
-func Port(cx *core.Scope) string { return For(cx).Port() }
+func Port(cx *core.Scope) string { return textFor(cx, textPort) }
 
 // Port is the package's Port in the language of msgs.
 func (msgs Messages) Port() string { return msgs.text(textPort) }
 
 // PortDetail says "LocalSend devices use 53317 by default. Both devices must use the same port."
 // in the language the app shows under cx.
-func PortDetail(cx *core.Scope) string { return For(cx).PortDetail() }
+func PortDetail(cx *core.Scope) string { return textFor(cx, textPortDetail) }
 
 // PortDetail is the package's PortDetail in the language of msgs.
 func (msgs Messages) PortDetail() string { return msgs.text(textPortDetail) }
 
 // Encryption says "Encryption"
 // in the language the app shows under cx.
-func Encryption(cx *core.Scope) string { return For(cx).Encryption() }
+func Encryption(cx *core.Scope) string { return textFor(cx, textEncryption) }
 
 // Encryption is the package's Encryption in the language of msgs.
 func (msgs Messages) Encryption() string { return msgs.text(textEncryption) }
 
 // EncryptionDetail says "HTTPS encrypts transfers. Turn it off to work with older setups."
 // in the language the app shows under cx.
-func EncryptionDetail(cx *core.Scope) string { return For(cx).EncryptionDetail() }
+func EncryptionDetail(cx *core.Scope) string { return textFor(cx, textEncryptionDetail) }
 
 // EncryptionDetail is the package's EncryptionDetail in the language of msgs.
 func (msgs Messages) EncryptionDetail() string { return msgs.text(textEncryptionDetail) }
 
 // EncryptionOn says "On (HTTPS)"
 // in the language the app shows under cx.
-func EncryptionOn(cx *core.Scope) string { return For(cx).EncryptionOn() }
+func EncryptionOn(cx *core.Scope) string { return textFor(cx, textEncryptionOn) }
 
 // EncryptionOn is the package's EncryptionOn in the language of msgs.
 func (msgs Messages) EncryptionOn() string { return msgs.text(textEncryptionOn) }
 
 // EncryptionOff says "Off (HTTP)"
 // in the language the app shows under cx.
-func EncryptionOff(cx *core.Scope) string { return For(cx).EncryptionOff() }
+func EncryptionOff(cx *core.Scope) string { return textFor(cx, textEncryptionOff) }
 
 // EncryptionOff is the package's EncryptionOff in the language of msgs.
 func (msgs Messages) EncryptionOff() string { return msgs.text(textEncryptionOff) }
 
 // Pin says "Receive PIN"
 // in the language the app shows under cx.
-func Pin(cx *core.Scope) string { return For(cx).Pin() }
+func Pin(cx *core.Scope) string { return textFor(cx, textPin) }
 
 // Pin is the package's Pin in the language of msgs.
 func (msgs Messages) Pin() string { return msgs.text(textPin) }
 
 // PinDetail says "Ask senders for this PIN before they can send files. Leave empty for none."
 // in the language the app shows under cx.
-func PinDetail(cx *core.Scope) string { return For(cx).PinDetail() }
+func PinDetail(cx *core.Scope) string { return textFor(cx, textPinDetail) }
 
 // PinDetail is the package's PinDetail in the language of msgs.
 func (msgs Messages) PinDetail() string { return msgs.text(textPinDetail) }
 
 // ReceivePinPlaceholder says "None"
 // in the language the app shows under cx.
-func ReceivePinPlaceholder(cx *core.Scope) string { return For(cx).ReceivePinPlaceholder() }
+func ReceivePinPlaceholder(cx *core.Scope) string { return textFor(cx, textReceivePinPlaceholder) }
 
 // ReceivePinPlaceholder is the package's ReceivePinPlaceholder in the language of msgs.
 func (msgs Messages) ReceivePinPlaceholder() string { return msgs.text(textReceivePinPlaceholder) }
 
 // SettingsReceiving says "Receiving"
 // in the language the app shows under cx.
-func SettingsReceiving(cx *core.Scope) string { return For(cx).SettingsReceiving() }
+func SettingsReceiving(cx *core.Scope) string { return textFor(cx, textSettingsReceiving) }
 
 // SettingsReceiving is the package's SettingsReceiving in the language of msgs.
 func (msgs Messages) SettingsReceiving() string { return msgs.text(textSettingsReceiving) }
 
 // SettingsReceivingDetail says "Where and how received files are saved."
 // in the language the app shows under cx.
-func SettingsReceivingDetail(cx *core.Scope) string { return For(cx).SettingsReceivingDetail() }
+func SettingsReceivingDetail(cx *core.Scope) string { return textFor(cx, textSettingsReceivingDetail) }
 
 // SettingsReceivingDetail is the package's SettingsReceivingDetail in the language of msgs.
 func (msgs Messages) SettingsReceivingDetail() string { return msgs.text(textSettingsReceivingDetail) }
 
 // QuickSave says "Quick save"
 // in the language the app shows under cx.
-func QuickSave(cx *core.Scope) string { return For(cx).QuickSave() }
+func QuickSave(cx *core.Scope) string { return textFor(cx, textQuickSave) }
 
 // QuickSave is the package's QuickSave in the language of msgs.
 func (msgs Messages) QuickSave() string { return msgs.text(textQuickSave) }
 
 // QuickSaveDetail says "Accept files from favorite devices without asking."
 // in the language the app shows under cx.
-func QuickSaveDetail(cx *core.Scope) string { return For(cx).QuickSaveDetail() }
+func QuickSaveDetail(cx *core.Scope) string { return textFor(cx, textQuickSaveDetail) }
 
 // QuickSaveDetail is the package's QuickSaveDetail in the language of msgs.
 func (msgs Messages) QuickSaveDetail() string { return msgs.text(textQuickSaveDetail) }
 
 // ReceiveFolder says "Save received files to"
 // in the language the app shows under cx.
-func ReceiveFolder(cx *core.Scope) string { return For(cx).ReceiveFolder() }
+func ReceiveFolder(cx *core.Scope) string { return textFor(cx, textReceiveFolder) }
 
 // ReceiveFolder is the package's ReceiveFolder in the language of msgs.
 func (msgs Messages) ReceiveFolder() string { return msgs.text(textReceiveFolder) }
 
 // ReceiveFolderDefault says "App folder"
 // in the language the app shows under cx.
-func ReceiveFolderDefault(cx *core.Scope) string { return For(cx).ReceiveFolderDefault() }
+func ReceiveFolderDefault(cx *core.Scope) string { return textFor(cx, textReceiveFolderDefault) }
 
 // ReceiveFolderDefault is the package's ReceiveFolderDefault in the language of msgs.
 func (msgs Messages) ReceiveFolderDefault() string { return msgs.text(textReceiveFolderDefault) }
 
 // ChooseFolderShort says "Choose…"
 // in the language the app shows under cx.
-func ChooseFolderShort(cx *core.Scope) string { return For(cx).ChooseFolderShort() }
+func ChooseFolderShort(cx *core.Scope) string { return textFor(cx, textChooseFolderShort) }
 
 // ChooseFolderShort is the package's ChooseFolderShort in the language of msgs.
 func (msgs Messages) ChooseFolderShort() string { return msgs.text(textChooseFolderShort) }
 
 // UseDefaultFolder says "Use default"
 // in the language the app shows under cx.
-func UseDefaultFolder(cx *core.Scope) string { return For(cx).UseDefaultFolder() }
+func UseDefaultFolder(cx *core.Scope) string { return textFor(cx, textUseDefaultFolder) }
 
 // UseDefaultFolder is the package's UseDefaultFolder in the language of msgs.
 func (msgs Messages) UseDefaultFolder() string { return msgs.text(textUseDefaultFolder) }
 
 // VerifyChecksums says "Verify checksums"
 // in the language the app shows under cx.
-func VerifyChecksums(cx *core.Scope) string { return For(cx).VerifyChecksums() }
+func VerifyChecksums(cx *core.Scope) string { return textFor(cx, textVerifyChecksums) }
 
 // VerifyChecksums is the package's VerifyChecksums in the language of msgs.
 func (msgs Messages) VerifyChecksums() string { return msgs.text(textVerifyChecksums) }
 
 // VerifyChecksumsDetail says "Reject a file whose SHA-256 does not match what the sender offered."
 // in the language the app shows under cx.
-func VerifyChecksumsDetail(cx *core.Scope) string { return For(cx).VerifyChecksumsDetail() }
+func VerifyChecksumsDetail(cx *core.Scope) string { return textFor(cx, textVerifyChecksumsDetail) }
 
 // VerifyChecksumsDetail is the package's VerifyChecksumsDetail in the language of msgs.
 func (msgs Messages) VerifyChecksumsDetail() string { return msgs.text(textVerifyChecksumsDetail) }
 
 // SettingsAppearance says "Appearance"
 // in the language the app shows under cx.
-func SettingsAppearance(cx *core.Scope) string { return For(cx).SettingsAppearance() }
+func SettingsAppearance(cx *core.Scope) string { return textFor(cx, textSettingsAppearance) }
 
 // SettingsAppearance is the package's SettingsAppearance in the language of msgs.
 func (msgs Messages) SettingsAppearance() string { return msgs.text(textSettingsAppearance) }
 
 // SettingsAppearanceDetail says "How the app looks and speaks."
 // in the language the app shows under cx.
-func SettingsAppearanceDetail(cx *core.Scope) string { return For(cx).SettingsAppearanceDetail() }
+func SettingsAppearanceDetail(cx *core.Scope) string {
+	return textFor(cx, textSettingsAppearanceDetail)
+}
 
 // SettingsAppearanceDetail is the package's SettingsAppearanceDetail in the language of msgs.
 func (msgs Messages) SettingsAppearanceDetail() string {
@@ -1929,112 +1413,112 @@ func (msgs Messages) SettingsAppearanceDetail() string {
 
 // Theme says "Appearance"
 // in the language the app shows under cx.
-func Theme(cx *core.Scope) string { return For(cx).Theme() }
+func Theme(cx *core.Scope) string { return textFor(cx, textTheme) }
 
 // Theme is the package's Theme in the language of msgs.
 func (msgs Messages) Theme() string { return msgs.text(textTheme) }
 
 // ThemeSystem says "Follow system"
 // in the language the app shows under cx.
-func ThemeSystem(cx *core.Scope) string { return For(cx).ThemeSystem() }
+func ThemeSystem(cx *core.Scope) string { return textFor(cx, textThemeSystem) }
 
 // ThemeSystem is the package's ThemeSystem in the language of msgs.
 func (msgs Messages) ThemeSystem() string { return msgs.text(textThemeSystem) }
 
 // ThemeLight says "Light"
 // in the language the app shows under cx.
-func ThemeLight(cx *core.Scope) string { return For(cx).ThemeLight() }
+func ThemeLight(cx *core.Scope) string { return textFor(cx, textThemeLight) }
 
 // ThemeLight is the package's ThemeLight in the language of msgs.
 func (msgs Messages) ThemeLight() string { return msgs.text(textThemeLight) }
 
 // ThemeDark says "Dark"
 // in the language the app shows under cx.
-func ThemeDark(cx *core.Scope) string { return For(cx).ThemeDark() }
+func ThemeDark(cx *core.Scope) string { return textFor(cx, textThemeDark) }
 
 // ThemeDark is the package's ThemeDark in the language of msgs.
 func (msgs Messages) ThemeDark() string { return msgs.text(textThemeDark) }
 
 // Language says "Language"
 // in the language the app shows under cx.
-func Language(cx *core.Scope) string { return For(cx).Language() }
+func Language(cx *core.Scope) string { return textFor(cx, textLanguage) }
 
 // Language is the package's Language in the language of msgs.
 func (msgs Messages) Language() string { return msgs.text(textLanguage) }
 
 // LanguageSystem says "Follow system"
 // in the language the app shows under cx.
-func LanguageSystem(cx *core.Scope) string { return For(cx).LanguageSystem() }
+func LanguageSystem(cx *core.Scope) string { return textFor(cx, textLanguageSystem) }
 
 // LanguageSystem is the package's LanguageSystem in the language of msgs.
 func (msgs Messages) LanguageSystem() string { return msgs.text(textLanguageSystem) }
 
 // LanguageEnglish says "English"
 // in the language the app shows under cx.
-func LanguageEnglish(cx *core.Scope) string { return For(cx).LanguageEnglish() }
+func LanguageEnglish(cx *core.Scope) string { return textFor(cx, textLanguageEnglish) }
 
 // LanguageEnglish is the package's LanguageEnglish in the language of msgs.
 func (msgs Messages) LanguageEnglish() string { return msgs.text(textLanguageEnglish) }
 
 // LanguageChinese says "简体中文"
 // in the language the app shows under cx.
-func LanguageChinese(cx *core.Scope) string { return For(cx).LanguageChinese() }
+func LanguageChinese(cx *core.Scope) string { return textFor(cx, textLanguageChinese) }
 
 // LanguageChinese is the package's LanguageChinese in the language of msgs.
 func (msgs Messages) LanguageChinese() string { return msgs.text(textLanguageChinese) }
 
 // SettingsPrivacy says "Privacy"
 // in the language the app shows under cx.
-func SettingsPrivacy(cx *core.Scope) string { return For(cx).SettingsPrivacy() }
+func SettingsPrivacy(cx *core.Scope) string { return textFor(cx, textSettingsPrivacy) }
 
 // SettingsPrivacy is the package's SettingsPrivacy in the language of msgs.
 func (msgs Messages) SettingsPrivacy() string { return msgs.text(textSettingsPrivacy) }
 
 // UsageStats says "Send usage statistics"
 // in the language the app shows under cx.
-func UsageStats(cx *core.Scope) string { return For(cx).UsageStats() }
+func UsageStats(cx *core.Scope) string { return textFor(cx, textUsageStats) }
 
 // UsageStats is the package's UsageStats in the language of msgs.
 func (msgs Messages) UsageStats() string { return msgs.text(textUsageStats) }
 
 // UsageStatsDetail says "Send which pages are opened and for how long, with no personal data, devices or files, to help improve Hando."
 // in the language the app shows under cx.
-func UsageStatsDetail(cx *core.Scope) string { return For(cx).UsageStatsDetail() }
+func UsageStatsDetail(cx *core.Scope) string { return textFor(cx, textUsageStatsDetail) }
 
 // UsageStatsDetail is the package's UsageStatsDetail in the language of msgs.
 func (msgs Messages) UsageStatsDetail() string { return msgs.text(textUsageStatsDetail) }
 
 // SettingsAbout says "About"
 // in the language the app shows under cx.
-func SettingsAbout(cx *core.Scope) string { return For(cx).SettingsAbout() }
+func SettingsAbout(cx *core.Scope) string { return textFor(cx, textSettingsAbout) }
 
 // SettingsAbout is the package's SettingsAbout in the language of msgs.
 func (msgs Messages) SettingsAbout() string { return msgs.text(textSettingsAbout) }
 
 // Protocol says "LocalSend protocol"
 // in the language the app shows under cx.
-func Protocol(cx *core.Scope) string { return For(cx).Protocol() }
+func Protocol(cx *core.Scope) string { return textFor(cx, textProtocol) }
 
 // Protocol is the package's Protocol in the language of msgs.
 func (msgs Messages) Protocol() string { return msgs.text(textProtocol) }
 
 // Version says "Version"
 // in the language the app shows under cx.
-func Version(cx *core.Scope) string { return For(cx).Version() }
+func Version(cx *core.Scope) string { return textFor(cx, textVersion) }
 
 // Version is the package's Version in the language of msgs.
 func (msgs Messages) Version() string { return msgs.text(textVersion) }
 
 // Fingerprint says "Fingerprint"
 // in the language the app shows under cx.
-func Fingerprint(cx *core.Scope) string { return For(cx).Fingerprint() }
+func Fingerprint(cx *core.Scope) string { return textFor(cx, textFingerprint) }
 
 // Fingerprint is the package's Fingerprint in the language of msgs.
 func (msgs Messages) Fingerprint() string { return msgs.text(textFingerprint) }
 
 // ServerErrorTitle says "The receiver could not start"
 // in the language the app shows under cx.
-func ServerErrorTitle(cx *core.Scope) string { return For(cx).ServerErrorTitle() }
+func ServerErrorTitle(cx *core.Scope) string { return textFor(cx, textServerErrorTitle) }
 
 // ServerErrorTitle is the package's ServerErrorTitle in the language of msgs.
 func (msgs Messages) ServerErrorTitle() string { return msgs.text(textServerErrorTitle) }
@@ -2063,161 +1547,161 @@ func (msgs Messages) ServerRunning(address string) string {
 
 // ServerStopped says "Receiver is off"
 // in the language the app shows under cx.
-func ServerStopped(cx *core.Scope) string { return For(cx).ServerStopped() }
+func ServerStopped(cx *core.Scope) string { return textFor(cx, textServerStopped) }
 
 // ServerStopped is the package's ServerStopped in the language of msgs.
 func (msgs Messages) ServerStopped() string { return msgs.text(textServerStopped) }
 
 // Apply says "Apply"
 // in the language the app shows under cx.
-func Apply(cx *core.Scope) string { return For(cx).Apply() }
+func Apply(cx *core.Scope) string { return textFor(cx, textApply) }
 
 // Apply is the package's Apply in the language of msgs.
 func (msgs Messages) Apply() string { return msgs.text(textApply) }
 
 // SettingsSaved says "Saved"
 // in the language the app shows under cx.
-func SettingsSaved(cx *core.Scope) string { return For(cx).SettingsSaved() }
+func SettingsSaved(cx *core.Scope) string { return textFor(cx, textSettingsSaved) }
 
 // SettingsSaved is the package's SettingsSaved in the language of msgs.
 func (msgs Messages) SettingsSaved() string { return msgs.text(textSettingsSaved) }
 
 // Favorite says "Favorite"
 // in the language the app shows under cx.
-func Favorite(cx *core.Scope) string { return For(cx).Favorite() }
+func Favorite(cx *core.Scope) string { return textFor(cx, textFavorite) }
 
 // Favorite is the package's Favorite in the language of msgs.
 func (msgs Messages) Favorite() string { return msgs.text(textFavorite) }
 
 // Unfavorite says "Remove favorite"
 // in the language the app shows under cx.
-func Unfavorite(cx *core.Scope) string { return For(cx).Unfavorite() }
+func Unfavorite(cx *core.Scope) string { return textFor(cx, textUnfavorite) }
 
 // Unfavorite is the package's Unfavorite in the language of msgs.
 func (msgs Messages) Unfavorite() string { return msgs.text(textUnfavorite) }
 
 // Favorites says "Favorites"
 // in the language the app shows under cx.
-func Favorites(cx *core.Scope) string { return For(cx).Favorites() }
+func Favorites(cx *core.Scope) string { return textFor(cx, textFavorites) }
 
 // Favorites is the package's Favorites in the language of msgs.
 func (msgs Messages) Favorites() string { return msgs.text(textFavorites) }
 
 // NearbySection says "Devices"
 // in the language the app shows under cx.
-func NearbySection(cx *core.Scope) string { return For(cx).NearbySection() }
+func NearbySection(cx *core.Scope) string { return textFor(cx, textNearbySection) }
 
 // NearbySection is the package's NearbySection in the language of msgs.
 func (msgs Messages) NearbySection() string { return msgs.text(textNearbySection) }
 
 // TransfersSection says "Activity"
 // in the language the app shows under cx.
-func TransfersSection(cx *core.Scope) string { return For(cx).TransfersSection() }
+func TransfersSection(cx *core.Scope) string { return textFor(cx, textTransfersSection) }
 
 // TransfersSection is the package's TransfersSection in the language of msgs.
 func (msgs Messages) TransfersSection() string { return msgs.text(textTransfersSection) }
 
 // AppSection says "App"
 // in the language the app shows under cx.
-func AppSection(cx *core.Scope) string { return For(cx).AppSection() }
+func AppSection(cx *core.Scope) string { return textFor(cx, textAppSection) }
 
 // AppSection is the package's AppSection in the language of msgs.
 func (msgs Messages) AppSection() string { return msgs.text(textAppSection) }
 
 // HistoryCleared says "History cleared"
 // in the language the app shows under cx.
-func HistoryCleared(cx *core.Scope) string { return For(cx).HistoryCleared() }
+func HistoryCleared(cx *core.Scope) string { return textFor(cx, textHistoryCleared) }
 
 // HistoryCleared is the package's HistoryCleared in the language of msgs.
 func (msgs Messages) HistoryCleared() string { return msgs.text(textHistoryCleared) }
 
 // Searching says "Searching the local network…"
 // in the language the app shows under cx.
-func Searching(cx *core.Scope) string { return For(cx).Searching() }
+func Searching(cx *core.Scope) string { return textFor(cx, textSearching) }
 
 // Searching is the package's Searching in the language of msgs.
 func (msgs Messages) Searching() string { return msgs.text(textSearching) }
 
 // PinRequiredDetail says "The receiver asked for a PIN."
 // in the language the app shows under cx.
-func PinRequiredDetail(cx *core.Scope) string { return For(cx).PinRequiredDetail() }
+func PinRequiredDetail(cx *core.Scope) string { return textFor(cx, textPinRequiredDetail) }
 
 // PinRequiredDetail is the package's PinRequiredDetail in the language of msgs.
 func (msgs Messages) PinRequiredDetail() string { return msgs.text(textPinRequiredDetail) }
 
 // BusyDetail says "The receiver is busy with another transfer."
 // in the language the app shows under cx.
-func BusyDetail(cx *core.Scope) string { return For(cx).BusyDetail() }
+func BusyDetail(cx *core.Scope) string { return textFor(cx, textBusyDetail) }
 
 // BusyDetail is the package's BusyDetail in the language of msgs.
 func (msgs Messages) BusyDetail() string { return msgs.text(textBusyDetail) }
 
 // RejectedDetail says "The receiver declined the transfer."
 // in the language the app shows under cx.
-func RejectedDetail(cx *core.Scope) string { return For(cx).RejectedDetail() }
+func RejectedDetail(cx *core.Scope) string { return textFor(cx, textRejectedDetail) }
 
 // RejectedDetail is the package's RejectedDetail in the language of msgs.
 func (msgs Messages) RejectedDetail() string { return msgs.text(textRejectedDetail) }
 
 // NoFilesNeededDetail says "The receiver needs none of the files."
 // in the language the app shows under cx.
-func NoFilesNeededDetail(cx *core.Scope) string { return For(cx).NoFilesNeededDetail() }
+func NoFilesNeededDetail(cx *core.Scope) string { return textFor(cx, textNoFilesNeededDetail) }
 
 // NoFilesNeededDetail is the package's NoFilesNeededDetail in the language of msgs.
 func (msgs Messages) NoFilesNeededDetail() string { return msgs.text(textNoFilesNeededDetail) }
 
 // CancelledDetail says "The transfer was cancelled."
 // in the language the app shows under cx.
-func CancelledDetail(cx *core.Scope) string { return For(cx).CancelledDetail() }
+func CancelledDetail(cx *core.Scope) string { return textFor(cx, textCancelledDetail) }
 
 // CancelledDetail is the package's CancelledDetail in the language of msgs.
 func (msgs Messages) CancelledDetail() string { return msgs.text(textCancelledDetail) }
 
 // OpenSettings says "Settings"
 // in the language the app shows under cx.
-func OpenSettings(cx *core.Scope) string { return For(cx).OpenSettings() }
+func OpenSettings(cx *core.Scope) string { return textFor(cx, textOpenSettings) }
 
 // OpenSettings is the package's OpenSettings in the language of msgs.
 func (msgs Messages) OpenSettings() string { return msgs.text(textOpenSettings) }
 
 // ToggleSidebar says "Toggle sidebar"
 // in the language the app shows under cx.
-func ToggleSidebar(cx *core.Scope) string { return For(cx).ToggleSidebar() }
+func ToggleSidebar(cx *core.Scope) string { return textFor(cx, textToggleSidebar) }
 
 // ToggleSidebar is the package's ToggleSidebar in the language of msgs.
 func (msgs Messages) ToggleSidebar() string { return msgs.text(textToggleSidebar) }
 
 // Close says "Close"
 // in the language the app shows under cx.
-func Close(cx *core.Scope) string { return For(cx).Close() }
+func Close(cx *core.Scope) string { return textFor(cx, textClose) }
 
 // Close is the package's Close in the language of msgs.
 func (msgs Messages) Close() string { return msgs.text(textClose) }
 
 // Retry says "Retry"
 // in the language the app shows under cx.
-func Retry(cx *core.Scope) string { return For(cx).Retry() }
+func Retry(cx *core.Scope) string { return textFor(cx, textRetry) }
 
 // Retry is the package's Retry in the language of msgs.
 func (msgs Messages) Retry() string { return msgs.text(textRetry) }
 
 // Message says "Message"
 // in the language the app shows under cx.
-func Message(cx *core.Scope) string { return For(cx).Message() }
+func Message(cx *core.Scope) string { return textFor(cx, textMessage) }
 
 // Message is the package's Message in the language of msgs.
 func (msgs Messages) Message() string { return msgs.text(textMessage) }
 
 // TextMessage says "Text message"
 // in the language the app shows under cx.
-func TextMessage(cx *core.Scope) string { return For(cx).TextMessage() }
+func TextMessage(cx *core.Scope) string { return textFor(cx, textTextMessage) }
 
 // TextMessage is the package's TextMessage in the language of msgs.
 func (msgs Messages) TextMessage() string { return msgs.text(textTextMessage) }
 
 // AboutDetail says "A native file sharing app built with NSGo, compatible with LocalSend."
 // in the language the app shows under cx.
-func AboutDetail(cx *core.Scope) string { return For(cx).AboutDetail() }
+func AboutDetail(cx *core.Scope) string { return textFor(cx, textAboutDetail) }
 
 // AboutDetail is the package's AboutDetail in the language of msgs.
 func (msgs Messages) AboutDetail() string { return msgs.text(textAboutDetail) }
@@ -2246,98 +1730,98 @@ func (msgs Messages) SavedTo(path string) string {
 
 // Open says "Open"
 // in the language the app shows under cx.
-func Open(cx *core.Scope) string { return For(cx).Open() }
+func Open(cx *core.Scope) string { return textFor(cx, textOpen) }
 
 // Open is the package's Open in the language of msgs.
 func (msgs Messages) Open() string { return msgs.text(textOpen) }
 
 // Share says "Share"
 // in the language the app shows under cx.
-func Share(cx *core.Scope) string { return For(cx).Share() }
+func Share(cx *core.Scope) string { return textFor(cx, textShare) }
 
 // Share is the package's Share in the language of msgs.
 func (msgs Messages) Share() string { return msgs.text(textShare) }
 
 // OpenFolder says "Open folder"
 // in the language the app shows under cx.
-func OpenFolder(cx *core.Scope) string { return For(cx).OpenFolder() }
+func OpenFolder(cx *core.Scope) string { return textFor(cx, textOpenFolder) }
 
 // OpenFolder is the package's OpenFolder in the language of msgs.
 func (msgs Messages) OpenFolder() string { return msgs.text(textOpenFolder) }
 
 // LinkLocal says "Local network"
 // in the language the app shows under cx.
-func LinkLocal(cx *core.Scope) string { return For(cx).LinkLocal() }
+func LinkLocal(cx *core.Scope) string { return textFor(cx, textLinkLocal) }
 
 // LinkLocal is the package's LinkLocal in the language of msgs.
 func (msgs Messages) LinkLocal() string { return msgs.text(textLinkLocal) }
 
 // ResizeSidebar says "Resize sidebar"
 // in the language the app shows under cx.
-func ResizeSidebar(cx *core.Scope) string { return For(cx).ResizeSidebar() }
+func ResizeSidebar(cx *core.Scope) string { return textFor(cx, textResizeSidebar) }
 
 // ResizeSidebar is the package's ResizeSidebar in the language of msgs.
 func (msgs Messages) ResizeSidebar() string { return msgs.text(textResizeSidebar) }
 
 // ChooseFolderUnavailable says "That folder cannot be used on this platform."
 // in the language the app shows under cx.
-func ChooseFolderUnavailable(cx *core.Scope) string { return For(cx).ChooseFolderUnavailable() }
+func ChooseFolderUnavailable(cx *core.Scope) string { return textFor(cx, textChooseFolderUnavailable) }
 
 // ChooseFolderUnavailable is the package's ChooseFolderUnavailable in the language of msgs.
 func (msgs Messages) ChooseFolderUnavailable() string { return msgs.text(textChooseFolderUnavailable) }
 
 // WebTitle says "Browser build"
 // in the language the app shows under cx.
-func WebTitle(cx *core.Scope) string { return For(cx).WebTitle() }
+func WebTitle(cx *core.Scope) string { return textFor(cx, textWebTitle) }
 
 // WebTitle is the package's WebTitle in the language of msgs.
 func (msgs Messages) WebTitle() string { return msgs.text(textWebTitle) }
 
 // WebDetail says "Receiving and device discovery need native sockets. Use the desktop, iOS or Android app to move files."
 // in the language the app shows under cx.
-func WebDetail(cx *core.Scope) string { return For(cx).WebDetail() }
+func WebDetail(cx *core.Scope) string { return textFor(cx, textWebDetail) }
 
 // WebDetail is the package's WebDetail in the language of msgs.
 func (msgs Messages) WebDetail() string { return msgs.text(textWebDetail) }
 
 // MenuSettings says "Settings…"
 // in the language the app shows under cx.
-func MenuSettings(cx *core.Scope) string { return For(cx).MenuSettings() }
+func MenuSettings(cx *core.Scope) string { return textFor(cx, textMenuSettings) }
 
 // MenuSettings is the package's MenuSettings in the language of msgs.
 func (msgs Messages) MenuSettings() string { return msgs.text(textMenuSettings) }
 
 // CheckForUpdates says "Check for Updates…"
 // in the language the app shows under cx.
-func CheckForUpdates(cx *core.Scope) string { return For(cx).CheckForUpdates() }
+func CheckForUpdates(cx *core.Scope) string { return textFor(cx, textCheckForUpdates) }
 
 // CheckForUpdates is the package's CheckForUpdates in the language of msgs.
 func (msgs Messages) CheckForUpdates() string { return msgs.text(textCheckForUpdates) }
 
 // MenuEdit says "Edit"
 // in the language the app shows under cx.
-func MenuEdit(cx *core.Scope) string { return For(cx).MenuEdit() }
+func MenuEdit(cx *core.Scope) string { return textFor(cx, textMenuEdit) }
 
 // MenuEdit is the package's MenuEdit in the language of msgs.
 func (msgs Messages) MenuEdit() string { return msgs.text(textMenuEdit) }
 
 // MenuView says "View"
 // in the language the app shows under cx.
-func MenuView(cx *core.Scope) string { return For(cx).MenuView() }
+func MenuView(cx *core.Scope) string { return textFor(cx, textMenuView) }
 
 // MenuView is the package's MenuView in the language of msgs.
 func (msgs Messages) MenuView() string { return msgs.text(textMenuView) }
 
 // MenuWindow says "Window"
 // in the language the app shows under cx.
-func MenuWindow(cx *core.Scope) string { return For(cx).MenuWindow() }
+func MenuWindow(cx *core.Scope) string { return textFor(cx, textMenuWindow) }
 
 // MenuWindow is the package's MenuWindow in the language of msgs.
 func (msgs Messages) MenuWindow() string { return msgs.text(textMenuWindow) }
 
 // MenuShowSidebar says "Show Sidebar"
 // in the language the app shows under cx.
-func MenuShowSidebar(cx *core.Scope) string { return For(cx).MenuShowSidebar() }
+func MenuShowSidebar(cx *core.Scope) string { return textFor(cx, textMenuShowSidebar) }
 
 // MenuShowSidebar is the package's MenuShowSidebar in the language of msgs.
 func (msgs Messages) MenuShowSidebar() string { return msgs.text(textMenuShowSidebar) }

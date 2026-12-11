@@ -150,8 +150,14 @@ func settingsChoice[T comparable](a *app, cx *core.Scope, title, detail string, 
 		core.Text{ContentFunc: label, MaxLines: 1, Style: core.Style{FontSize: ts.title}, StyleFunc: ui.Colored(colors.Muted)},
 		ui.IconOf(lucide.ChevronsUpDown, ts.title-3, colors.Muted),
 	}}
-	return a.settingsRow(cx, title, detail, ui.Menu{Trigger: ui.Button{Variant: ui.ButtonGhost}, Face: face, Align: core.AlignEnd,
-		Children: items, Label: title, TestID: testID})
+	menu := ui.Menu{Trigger: ui.Button{Variant: ui.ButtonGhost}, Face: face, Align: core.AlignEnd, Children: items, Label: title, TestID: testID}
+	// A short list of choices opens at its row, a phone's included, rather than as the sheet the app's compact forms give its dialogs.
+	return a.settingsRow(cx, title, detail, core.Func(func(cx *core.Scope) core.Node {
+		adapt := ui.AdaptOf(cx)
+		adapt.Compact = ui.CompactOff
+		ui.SetAdapt(cx, adapt)
+		return menu
+	}))
 }
 
 // settingsAction is a row that does what its accent-colored text says,
@@ -303,9 +309,8 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 			OnChange: func(on bool) {
 				a.settings.Update(func(s settings) settings { s.QuickSave = on; return s })
 			},
-			Label:   l.QuickSave(),
-			Variant: ui.SwitchSystem,
-			TestID:  "settings-quick-save",
+			Label:  l.QuickSave(),
+			TestID: "settings-quick-save",
 		}),
 		a.settingsRow(cx, l.VerifyChecksums(), l.VerifyChecksumsDetail(), ui.Switch{
 			Checked: func() bool { return a.settings.Get().VerifyChecksums },
@@ -313,9 +318,8 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 				a.settings.Update(func(s settings) settings { s.VerifyChecksums = on; return s })
 				a.restartNode()
 			},
-			Label:   l.VerifyChecksums(),
-			Variant: ui.SwitchSystem,
-			TestID:  "settings-verify-checksums",
+			Label:  l.VerifyChecksums(),
+			TestID: "settings-verify-checksums",
 		}),
 		folder,
 		a.settingsAction(cx, l.UseDefaultFolder(), func() bool { return a.settings.Get().ReceiveDir == "" },
@@ -388,9 +392,8 @@ func (a *app) privacySettings(cx *core.Scope) core.Node {
 			OnChange: func(on bool) {
 				a.settings.Update(func(s settings) settings { s.StatsOff = !on; return s })
 			},
-			Label:   l.UsageStats(),
-			Variant: ui.SwitchSystem,
-			TestID:  "settings-usage-stats",
+			Label:  l.UsageStats(),
+			TestID: "settings-usage-stats",
 		}),
 	})
 }
