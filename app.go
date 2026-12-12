@@ -40,6 +40,9 @@ type settings struct {
 	Locale          string             `json:"locale"`
 	Appearance      string             `json:"appearance"`
 	StatsOff        bool               `json:"statsOff"`
+	// ReceiveFolder is the token of a picked receive folder that has no path, as Android's document trees, and ReceiveFolderName its name. It takes precedence over ReceiveDir.
+	ReceiveFolder     string `json:"receiveFolder,omitempty"`
+	ReceiveFolderName string `json:"receiveFolderName,omitempty"`
 }
 
 // transferFile is one file of a transfer.
@@ -52,6 +55,8 @@ type transferFile struct {
 	Path    string `json:"path,omitempty"`
 	Preview string `json:"preview,omitempty"`
 	Error   string `json:"error,omitempty"`
+	// URI opens a file received into a folder without a path.
+	URI string `json:"uri,omitempty"`
 }
 
 // transfer is one send or receive session, active or finished.
@@ -172,6 +177,9 @@ type app struct {
 	jobs    map[string]sendJob
 	cancels map[string]context.CancelFunc
 
+	// receiveFolder is settings' ReceiveFolder once reopened; until then, or when its grant is gone, it is not Writable.
+	receiveFolder core.Directory
+
 	lastLocale     string
 	lastAppearance string
 }
@@ -271,6 +279,7 @@ func newApp(cx *core.Scope) *app {
 			done()
 		}()
 	})
+	a.reopenReceiveFolder()
 	if a.offline {
 		a.nodeReady.Set(false)
 		return a

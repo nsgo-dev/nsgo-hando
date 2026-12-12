@@ -332,12 +332,18 @@ func (s *Server) prepareUpload(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	targets, err := PlanReceive(chosen.dir, accepted, nil)
+	var targets []ReceiveTarget
+	var err error
+	if chosen.folder != nil {
+		targets, err = PlanReceiveIn(chosen.folder, accepted, nil)
+	} else {
+		targets, err = PlanReceive(chosen.dir, accepted, nil)
+	}
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	session := newReceiveSession(req.SessionID, sender, accepted, targets)
+	session := newReceiveSession(req.SessionID, sender, accepted, targets, chosen.folder)
 	s.mu.Lock()
 	if s.session != nil || s.closed {
 		s.mu.Unlock()
@@ -387,13 +393,21 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		body = http.MaxBytesReader(w, body, file.dto.Size+1)
 	}
 	body = &contextReader{ctx: session.ctx, r: body}
-	written, hash, err := WriteFile(file.target.Path, body, file.dto.Size, func(n int64) {
+	progress := func(n int64) {
 		session.progress(file, n)
 		if s.cfg.OnProgress != nil {
 			s.cfg.OnProgress(Progress{SessionID: session.id, SenderAlias: session.sender.Alias,
 				FileID: file.dto.ID, FileName: file.dto.FileName, Received: n, Size: file.dto.Size})
 		}
-	})
+	}
+	var written int64
+	var hash string
+	var err error
+	if session.folder != nil {
+		written, hash, err = WriteInto(session.folder, file.target.Relative, body, file.dto.Size, progress)
+	} else {
+		written, hash, err = WriteFile(file.target.Path, body, file.dto.Size, progress)
+	}
 	if err != nil {
 		session.failed(file, err.Error())
 		status := http.StatusInternalServerError
@@ -405,13 +419,19 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.cfg.VerifyChecksums && file.dto.SHA256 != "" && !strings.EqualFold(file.dto.SHA256, hash) {
-		_ = os.Remove(file.target.Path)
+		if session.folder != nil {
+			_ = session.folder.Remove(file.target.Relative)
+		} else {
+			_ = os.Remove(file.target.Path)
+		}
 		session.failed(file, "checksum mismatch")
 		http.Error(w, "checksum mismatch", http.StatusUnprocessableEntity)
 		s.maybeFinish(session)
 		return
 	}
-	_ = applyModified(file.target.Path, file.dto.Metadata)
+	if file.target.Path != "" {
+		_ = applyModified(file.target.Path, file.dto.Metadata)
+	}
 	session.done(file, written)
 	if s.cfg.OnProgress != nil {
 		s.cfg.OnProgress(Progress{SessionID: session.id, SenderAlias: session.sender.Alias,
@@ -455,7 +475,9 @@ func (s *Server) endSession(session *receiveSession, status string) {
 		return
 	}
 	if s.cfg.OnSessionEnd != nil {
-		s.cfg.OnSessionEnd(session.result(status))
+		result := session.result(status)
+		session.resolveURIs(result.Files)
+		s.cfg.OnSessionEnd(result)
 	}
 }
 
@@ -511,6 +533,10 @@ type ReceivedFile struct {
 	Path   string
 	Status string
 	Error  string
+	// Relative is its name inside the receive folder, slash-separated; Path is empty for a file received into a Folder.
+	Relative string
+	// URI is a content URI another app can open a file received into a Folder by, when the folder gives one.
+	URI string
 }
 
 // SessionResult is a receive session's result.
@@ -546,6 +572,7 @@ type IncomingRequest struct {
 type decision struct {
 	accept bool
 	dir    string
+	folder Folder
 	files  map[string]bool
 }
 
@@ -556,19 +583,33 @@ func (r *IncomingRequest) Accept(dir string, ids []string) bool {
 	if dir == "" {
 		return false
 	}
-	chosen := map[string]bool{}
+	return r.accept(decision{dir: dir}, ids)
+}
+
+// AcceptInto is Accept for a Folder, which the server writes into from its own goroutines.
+func (r *IncomingRequest) AcceptInto(folder Folder, ids []string) bool {
+	if folder == nil {
+		return false
+	}
+	return r.accept(decision{folder: folder}, ids)
+}
+
+// accept answers the sender with chosen, its files those of ids or all.
+func (r *IncomingRequest) accept(chosen decision, ids []string) bool {
+	files := map[string]bool{}
 	for _, f := range r.Files {
-		chosen[f.ID] = true
+		files[f.ID] = true
 	}
 	if len(ids) > 0 {
-		chosen = map[string]bool{}
+		files = map[string]bool{}
 		for _, id := range ids {
-			chosen[id] = true
+			files[id] = true
 		}
 	}
 	answered := false
 	r.once.Do(func() {
-		r.decide <- decision{accept: true, dir: dir, files: chosen}
+		chosen.accept, chosen.files = true, files
+		r.decide <- chosen
 		answered = true
 	})
 	return answered
@@ -592,6 +633,7 @@ type receiveSession struct {
 	files   map[string]*receiveFile
 	order   []string
 	dir     string
+	folder  Folder
 	started time.Time
 
 	mu      sync.Mutex
@@ -610,9 +652,9 @@ type receiveFile struct {
 	err    string
 }
 
-func newReceiveSession(id string, sender Device, files []File, targets []ReceiveTarget) *receiveSession {
+func newReceiveSession(id string, sender Device, files []File, targets []ReceiveTarget, folder Folder) *receiveSession {
 	ctx, cancel := context.WithCancel(context.Background())
-	s := &receiveSession{id: id, sender: sender, files: map[string]*receiveFile{}, started: time.Now(),
+	s := &receiveSession{id: id, sender: sender, files: map[string]*receiveFile{}, folder: folder, started: time.Now(),
 		ctx: ctx, cancel_: cancel}
 	for i, f := range files {
 		s.files[f.ID] = &receiveFile{dto: f, token: NewID(16), target: targets[i], status: "pending"}
@@ -706,10 +748,28 @@ func (s *receiveSession) result(status string) SessionResult {
 		if f.status == "done" {
 			path = f.target.Path
 		}
-		result.Files = append(result.Files, ReceivedFile{File: f.dto, Path: path, Status: f.status, Error: f.err})
+		result.Files = append(result.Files, ReceivedFile{File: f.dto, Path: path, Relative: f.target.Relative, Status: f.status, Error: f.err})
 		result.Total += f.got
 	}
 	return result
+}
+
+// resolveURIs fills in the URI of each received file when the session's folder gives one, as an Android document tree does; it may read the folder, so it runs on the server's goroutine.
+func (s *receiveSession) resolveURIs(files []ReceivedFile) {
+	uris, ok := s.folder.(interface {
+		MediaURI(name string) (string, error)
+	})
+	if !ok {
+		return
+	}
+	for i := range files {
+		if files[i].Status != "done" {
+			continue
+		}
+		if uri, err := uris.MediaURI(files[i].Relative); err == nil {
+			files[i].URI = uri
+		}
+	}
 }
 
 // contextReader stops a body read once its session is cancelled.

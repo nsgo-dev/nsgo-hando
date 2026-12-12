@@ -293,8 +293,12 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
 				core.Text{Content: l.ReceiveFolder(), Style: core.Style{FontSize: ts.title, LineHeight: ts.title + 5}, StyleFunc: ui.Colored(colors.Text)},
 				core.Text{ContentFunc: func() string {
-					if dir := a.settings.Get().ReceiveDir; dir != "" {
-						return dir
+					s := a.settings.Get()
+					if s.ReceiveFolder != "" {
+						return s.ReceiveFolderName
+					}
+					if s.ReceiveDir != "" {
+						return s.ReceiveDir
 					}
 					return defaultReceiveDir(a.cx)
 				}, MaxLines: 2, Style: core.Style{FontSize: ts.detail, LineHeight: ts.detail + 4, FontFamily: ui.Mono}, StyleFunc: ui.Colored(colors.Muted)},
@@ -322,14 +326,20 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 			TestID: "settings-verify-checksums",
 		}),
 		folder,
-		a.settingsAction(cx, l.UseDefaultFolder(), func() bool { return a.settings.Get().ReceiveDir == "" },
-			func() { a.settings.Update(func(s settings) settings { s.ReceiveDir = ""; return s }) }, "settings-reset-folder"),
+		a.settingsAction(cx, l.UseDefaultFolder(), func() bool {
+			s := a.settings.Get()
+			return s.ReceiveDir == "" && s.ReceiveFolder == ""
+		}, func() { a.setReceiveDir("", core.Directory{}) }, "settings-reset-folder"),
 	})
 }
 
-// chooseReceiveDir lets the user pick where received files go.
+// chooseReceiveDir lets the user pick where received files go. Android's picked folder has no path, so there the app keeps a grant to write into it across restarts.
 func (a *app) chooseReceiveDir() {
-	a.cx.PickDirectories(core.PickDirectoriesOptions{Limit: 1}, func(dirs []core.Directory, err error) {
+	options := core.PickDirectoriesOptions{Limit: 1}
+	if a.cx.Env().OS() == core.OSAndroid {
+		options.Persist, options.Write = true, true
+	}
+	a.cx.PickDirectories(options, func(dirs []core.Directory, err error) {
 		if err != nil {
 			a.toastError(locales.ReceiveFolder(a.cx), err.Error())
 			return
@@ -337,13 +347,50 @@ func (a *app) chooseReceiveDir() {
 		if len(dirs) == 0 {
 			return
 		}
-		if dirs[0].Path == "" {
+		dir := dirs[0]
+		switch {
+		case dir.Path != "":
+			a.setReceiveDir(dir.Path, core.Directory{})
+		case dir.Writable && dir.Token != "":
+			a.setReceiveDir("", dir)
+		default:
+			// A runtime without writable folder grants, or one the system refused.
+			if dir.Token != "" {
+				a.cx.ReleaseDirectory(dir.Token, func(error) {})
+			}
 			a.toastError(locales.ReceiveFolder(a.cx), locales.ChooseFolderUnavailable(a.cx))
 			return
 		}
-		dir := dirs[0].Path
-		a.settings.Update(func(s settings) settings { s.ReceiveDir = dir; return s })
 		a.toast(locales.SettingsSaved(a.cx))
+	})
+}
+
+// setReceiveDir makes received files go to path, or to folder when it has a token, or to the default when neither is set, releasing the grant of a folder picked before.
+func (a *app) setReceiveDir(path string, folder core.Directory) {
+	if old := a.settings.GetUntracked().ReceiveFolder; old != "" && old != folder.Token {
+		a.cx.ReleaseDirectory(old, func(error) {})
+	}
+	a.receiveFolder = folder
+	a.settings.Update(func(s settings) settings {
+		s.ReceiveDir, s.ReceiveFolder, s.ReceiveFolderName = path, folder.Token, folder.Name
+		return s
+	})
+}
+
+// reopenReceiveFolder reopens the picked receive folder's grant, saving the token the platform refreshed. A folder that fails to reopen stays unwritable, and receiving asks the user to pick it again.
+func (a *app) reopenReceiveFolder() {
+	token := a.settings.GetUntracked().ReceiveFolder
+	if token == "" {
+		return
+	}
+	a.cx.OpenDirectory(token, func(dir core.Directory, err error) {
+		if err != nil || a.settings.GetUntracked().ReceiveFolder != token {
+			return
+		}
+		a.receiveFolder = dir
+		if dir.Writable && dir.Token != "" && dir.Token != token {
+			a.settings.Update(func(s settings) settings { s.ReceiveFolder = dir.Token; return s })
+		}
 	})
 }
 

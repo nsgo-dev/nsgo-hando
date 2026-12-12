@@ -48,7 +48,7 @@ Hando is an NSGo app whose screens are Go components and signals, with the Local
 
 - `cx.Storage()`: `settings`, `favorites`, the last 50 finished transfers and the statistics' `installID`. Each is rewritten when its signal changes.
 - `cx.DataDir()/identity`: the certificate, its key and the HTTP-mode fingerprint. Tests and hosts without a data folder use a temporary folder.
-- Received files: the chosen folder, else `Downloads/Hando` on desktops and `DataDir/Received` elsewhere.
+- Received files: the chosen folder, else `Downloads/Hando` on desktops and `DataDir/Received` elsewhere. A folder picked on Android has no path: settings keep its write grant's token, reopened at start, and the receiver writes through it as a `localsend.Folder`; a grant that no longer writes declines transfers and asks the user to pick the folder again.
 - In memory: the discovered devices, the current transfers, the incoming request and the send jobs waiting for a PIN. None is shared with the protocol package.
 
 ## Verification
