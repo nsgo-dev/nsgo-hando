@@ -3,7 +3,7 @@ module github.com/oneo-me/nsgo-localsend
 go 1.27.5
 
 require (
-	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261211.0.20261212050922-3d194d4be407
+	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261211.0.20261212084440-4b75aaa7fbba
 	golang.org/x/net v0.63.0
 	golang.org/x/sys v0.51.0
 	golang.org/x/text v0.44.0
