@@ -194,6 +194,12 @@ func (a *app) declineIncoming() {
 // acceptIncomingRequest saves the request's chosen files (all when ids
 // is empty) and records the receive transfer.
 func (a *app) acceptIncomingRequest(req *localsend.IncomingRequest, ids []string) {
+	folder, picked := a.receiveFolder, a.settings.GetUntracked().ReceiveFolder != ""
+	if picked && !folder.Writable {
+		req.Decline()
+		a.toastError(locales.ReceiveFolder(a.cx), locales.ReceiveFolderLost(a.cx))
+		return
+	}
 	dir := a.receiveDir()
 	chosen := make(map[string]bool, len(req.Files))
 	for _, f := range req.Files {
@@ -218,7 +224,14 @@ func (a *app) acceptIncomingRequest(req *localsend.IncomingRequest, ids []string
 		req.Decline()
 		return
 	}
-	if !req.Accept(dir, ids) {
+	accepted := false
+	if picked {
+		dir = folder.Name
+		accepted = req.AcceptInto(folder, ids)
+	} else {
+		accepted = req.Accept(dir, ids)
+	}
+	if !accepted {
 		a.toastError(locales.IncomingTitle(a.cx), locales.CancelledDetail(a.cx))
 		return
 	}
@@ -275,7 +288,7 @@ func (a *app) receiveDone(result localsend.SessionResult) {
 			if !ok {
 				continue
 			}
-			file.Path = received.Path
+			file.Path, file.URI = received.Path, received.URI
 			file.Error = received.Error
 			switch received.Status {
 			case "done":

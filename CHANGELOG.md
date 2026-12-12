@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Choose the receive folder on Android, which keeps a write grant to the folder across restarts.
+
 ## [0.2026.2] - 2026-11-12
 
 - Update the app from its GitHub releases, automatically on macOS and Windows and by offering the new version elsewhere, with *Check for Updates…* in Settings and the macOS menu.

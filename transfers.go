@@ -262,8 +262,8 @@ func (a *app) cancelTransfer(t *transfer) {
 func receivedFiles(t *transfer) []core.SharedFile {
 	var out []core.SharedFile
 	for _, f := range t.Files {
-		if f.Path != "" {
-			out = append(out, core.SharedFile{Path: f.Path, Name: f.Name})
+		if f.Path != "" || f.URI != "" {
+			out = append(out, core.SharedFile{Path: f.Path, URI: f.URI, Name: f.Name})
 		}
 	}
 	return out

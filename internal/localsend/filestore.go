@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -144,23 +146,41 @@ func uniqueBelow(dir, rel string, reserved map[string]bool) (string, error) {
 	if !within(dir, full) {
 		return "", errors.New("localsend: receive path leaves its directory")
 	}
-	ext := filepath.Ext(full)
-	stem := strings.TrimSuffix(full, ext)
+	return uniqueName(full, func(candidate string) (bool, error) {
+		if reserved[pathKey(candidate)] {
+			return false, nil
+		}
+		_, err := os.Lstat(candidate)
+		return freeName(err)
+	})
+}
+
+// uniqueName returns name, or name with " (1)", " (2)" and so on before its extension, whichever free reports first.
+func uniqueName(name string, free func(candidate string) (bool, error)) (string, error) {
+	ext := filepath.Ext(name)
+	stem := strings.TrimSuffix(name, ext)
 	for i := 0; i < 10000; i++ {
-		candidate := full
+		candidate := name
 		if i > 0 {
 			candidate = fmt.Sprintf("%s (%d)%s", stem, i, ext)
 		}
-		if reserved[pathKey(candidate)] {
-			continue
-		}
-		if _, err := os.Lstat(candidate); errors.Is(err, os.ErrNotExist) {
-			return candidate, nil
-		} else if err != nil {
+		ok, err := free(candidate)
+		if err != nil {
 			return "", err
+		}
+		if ok {
+			return candidate, nil
 		}
 	}
 	return "", errors.New("localsend: too many files with the same name")
+}
+
+// freeName reads a Stat's error as whether the name is free.
+func freeName(err error) (bool, error) {
+	if errors.Is(err, fs.ErrNotExist) {
+		return true, nil
+	}
+	return false, err
 }
 
 // within reports whether path is dir or below it.
@@ -179,6 +199,110 @@ func pathKey(path string) string {
 		return strings.ToLower(path)
 	}
 	return path
+}
+
+// Folder is a receive folder written by slash-separated names inside it rather than by path, as an Android document tree the user granted. A picked folder of the app's framework satisfies it.
+type Folder interface {
+	Stat(name string) (fs.FileInfo, error)
+	Mkdir(name string) error
+	Create(name string) (io.WriteCloser, error)
+	Rename(oldname, newname string) error
+	Remove(name string) error
+}
+
+// PlanReceiveIn is PlanReceive for a Folder: the targets carry only their Relative names. Reserved names compare without case, as a phone's shared storage does.
+func PlanReceiveIn(folder Folder, files []File, reserved map[string]bool) ([]ReceiveTarget, error) {
+	if folder == nil {
+		return nil, errors.New("localsend: no receive directory")
+	}
+	if reserved == nil {
+		reserved = map[string]bool{}
+	}
+	out := make([]ReceiveTarget, 0, len(files))
+	for _, f := range files {
+		rel, err := SafeRelativePath(f.FileName)
+		if err != nil {
+			rel = "file-" + f.ID
+		}
+		rel, err = uniqueName(rel, func(candidate string) (bool, error) {
+			if reserved[strings.ToLower(candidate)] {
+				return false, nil
+			}
+			_, err := folder.Stat(candidate)
+			return freeName(err)
+		})
+		if err != nil {
+			return nil, err
+		}
+		reserved[strings.ToLower(rel)] = true
+		out = append(out, ReceiveTarget{Relative: rel})
+	}
+	return out, nil
+}
+
+// WriteInto is WriteFile for the file at name inside folder: it makes the file's folders, writes name + ".part", and renames it to name once the bytes are all there, removing the part file when anything fails.
+func WriteInto(folder Folder, name string, r io.Reader, size int64, progress func(written int64)) (written int64, hash string, err error) {
+	if err := mkdirAll(folder, path.Dir(name)); err != nil {
+		return 0, "", err
+	}
+	tmp := name + ".part"
+	out, err := folder.Create(tmp)
+	if err != nil {
+		return 0, "", err
+	}
+	open, ok := true, false
+	defer func() {
+		if open {
+			out.Close()
+		}
+		if !ok {
+			folder.Remove(tmp)
+		}
+	}()
+	h := sha256.New()
+	w := &writeProgress{writer: io.MultiWriter(out, h), report: progress}
+	if _, err := io.CopyBuffer(w, r, make([]byte, 256<<10)); err != nil {
+		return w.n, "", err
+	}
+	if size >= 0 && w.n != size {
+		return w.n, "", fmt.Errorf("localsend: received %d bytes of %d", w.n, size)
+	}
+	if f, isFile := out.(interface{ Sync() error }); isFile {
+		if err := f.Sync(); err != nil {
+			return w.n, "", err
+		}
+	}
+	open = false
+	if err := out.Close(); err != nil {
+		return w.n, "", err
+	}
+	if err := folder.Rename(tmp, name); err != nil {
+		return w.n, "", err
+	}
+	ok = true
+	return w.n, hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// mkdirAll makes dir, slash-separated inside folder, and the folders above it that are missing.
+func mkdirAll(folder Folder, dir string) error {
+	if dir == "." || dir == "" {
+		return nil
+	}
+	if info, err := folder.Stat(dir); err == nil {
+		if !info.IsDir() {
+			return &fs.PathError{Op: "mkdir", Path: dir, Err: errors.New("not a folder")}
+		}
+		return nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if err := mkdirAll(folder, path.Dir(dir)); err != nil {
+		return err
+	}
+	if err := folder.Mkdir(dir); err != nil && !errors.Is(err, fs.ErrExist) {
+		return err
+	}
+	return nil
 }
 
 // WriteFile streams r to path, making its folders, and returns the

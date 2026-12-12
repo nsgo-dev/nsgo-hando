@@ -148,6 +148,7 @@ openFolder: 打开文件夹
 linkLocal: 局域网
 resizeSidebar: 调整侧边栏宽度
 chooseFolderUnavailable: 此平台无法使用该文件夹。
+receiveFolderLost: Hando 已无法保存到所选文件夹，请在设置中重新选择。
 webTitle: 网页版本
 webDetail: 接收文件与发现设备需要原生网络套接字。请使用桌面、iOS 或 Android 应用传输文件。
 menuSettings: 设置…
