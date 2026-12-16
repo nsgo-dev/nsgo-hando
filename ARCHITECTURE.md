@@ -19,6 +19,7 @@ Hando is an NSGo app whose screens are Go components and signals, with the Local
 | `theme.go` | The light and dark palette. |
 | `internal/localsend` | Protocol v2.2: identity and mutual TLS, HTTP client, receiver, IPv4 discovery, receive-path planning and file writing. |
 | `locales/` | English and Simplified Chinese catalogs and the code `nsgo i18n` writes. |
+| `docs/public/` | The user guide in English and Chinese, which [nsgo.dev](https://nsgo.dev/hando/docs/) publishes from `main`. |
 
 ## Boundaries
 
@@ -30,9 +31,8 @@ Hando is an NSGo app whose screens are Go components and signals, with the Local
 - Received bytes go below the chosen receive folder. Each file's name is normalized and sanitized, no segment may leave the folder, and a name already taken gets a numeric suffix.
 - A file is written as `<name>.part` and renamed after it is complete and, when the sender offered a SHA-256 and verification is on, checked. A failed write, checksum or cancellation leaves no final file and removes the part file.
 - One receive session and one upload per file may run at a time; the protocol's session ID and per-file token guard both.
-- Settings are the `settings` storage entry; favorites and history are `favorites` and `history`. The TLS identity lives in the app's data folder, not in storage.
-- Updates are NSGo's (`updater`): Sparkle and WinSparkle on macOS and Windows, and daily checks of the release's appcast or the App Store elsewhere. The app adds only *Check for Updates…* to the macOS menu and Settings, hidden in development builds (`core.App`), which carry no updater.
-- Usage statistics are page views and heartbeats with a random install ID, sent to Umami from release builds on native targets, in one site with the website and tagged by platform, the website's as `website`; they never carry device, peer, file or transfer data, and a setting turns them off. Development builds, tests among them, and the web send nothing.
+- Updates are NSGo's (`updater`). The app adds only *Check for Updates…* to the macOS menu and Settings, hidden in development builds (`core.App`), which carry no updater.
+- Usage statistics are page views and heartbeats with a random install ID, sent to Umami from release builds on native targets. They never carry device, peer, file or transfer data, and a setting turns them off. Development builds, tests among them, send nothing.
 
 ## Core flows
 
@@ -48,15 +48,10 @@ Hando is an NSGo app whose screens are Go components and signals, with the Local
 
 - `cx.Storage()`: `settings`, `favorites`, the last 50 finished transfers and the statistics' `installID`. Each is rewritten when its signal changes.
 - `cx.DataDir()/identity`: the certificate, its key and the HTTP-mode fingerprint. Tests and hosts without a data folder use a temporary folder.
-- Received files: the chosen folder, else `Downloads/Hando` on desktops and `DataDir/Received` elsewhere. A folder picked on Android has no path: settings keep its write grant's token, reopened at start, and the receiver writes through it as a `localsend.Folder`; a grant that no longer writes declines transfers and asks the user to pick the folder again.
+- Received files: the chosen folder, else `Downloads/Hando` on desktops and `DataDir/Received` elsewhere.
+- A folder picked on Android has no path. Settings keep its write grant's token, reopened at start, and the receiver writes through it as a `localsend.Folder`. A grant that no longer writes declines transfers and asks the user to pick the folder again.
 - In memory: the discovered devices, the current transfers, the incoming request and the send jobs waiting for a PIN. None is shared with the protocol package.
 
 ## Verification
 
 `go test ./...` checks the protocol against another instance over HTTP and mutual TLS, path planning, checksum failure, cancellation, PIN refusal, identity persistence and discovery between two nodes. The app tests run headless and on macOS, Windows, Linux, iOS and Android with `nsgo test -target`, including a fake peer that sends and receives a real file. The client was also checked manually against LocalSend CLI 1.18.2 over mutual TLS; discovery was checked in both directions.
-
-## Subjects
-
-| Document | When to read |
-| --- | --- |
-| — | No subject documents yet. Add one when a lasting design, such as pairing, outgrows this page. |

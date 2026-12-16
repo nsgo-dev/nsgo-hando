@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- Choose the receive folder on Android, which keeps a write grant to the folder across restarts.
+- Choose the receive folder on Android.
+- Add a user guide in English and Chinese, and move the website to nsgo.dev/hando.
 
 ## [0.2026.2] - 2026-11-12
 

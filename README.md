@@ -1,16 +1,19 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/banner/en-dark.webp">
-    <source media="(prefers-color-scheme: light)" srcset=".github/banner/en-light.webp">
     <img src=".github/banner/en-light.webp" alt="Hando — Private file sharing across your local network" width="100%">
   </picture>
 </p>
 
-<h1 align="center">Hando</h1>
-
 <p align="center">
   <strong>English</strong> |
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="docs/readme/README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/nsgo-dev/nsgo-hando/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/nsgo-dev/nsgo-hando"></a>
+  <a href="https://nsgo.dev/hando/docs/"><img alt="Docs" src="https://img.shields.io/badge/docs-nsgo.dev%2Fhando-0969da"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
 
 <p align="center">
@@ -21,7 +24,7 @@
 </p>
 
 <p align="center">
-  A native file sharing app built with <a href="https://github.com/nsgo-dev/nsgo">NSGo</a>: find nearby devices and send files, folders and messages across macOS, Windows, Linux, iOS and Android, without a server or an account. It speaks the LocalSend protocol, so it works with the official LocalSend apps.
+  Send files, folders and messages to nearby devices on macOS, Windows, Linux, iOS and Android, with no server or account. Hando speaks the LocalSend protocol, so it works with the official LocalSend apps.
 </p>
 
 <p align="center">
@@ -35,31 +38,35 @@
 
 ## Features
 
-- Speaks the LocalSend v2.2 protocol over mutual TLS, with plain HTTP for older setups.
-- Finds devices by IPv4 multicast and falls back to scanning the local network.
-- Sends files, folders and text messages, with per-file progress and cancellation.
-- Receives after a review dialog, or accepts favorites automatically with Quick Save.
-- Keeps favorites, transfer history, a receive PIN, checksum verification and a chosen receive folder.
-- Shows a native sidebar layout on desktops and a tab bar on phones, in light and dark, in English and Simplified Chinese.
+- Finds nearby devices on the local network, and works with LocalSend devices.
+- Sends files, folders and text messages, also by dropping them from other apps on desktops.
+- Encrypts transfers with mutual TLS pinned to the chosen device, with plain HTTP for older setups.
+- Asks before receiving, or accepts favorites at once with Quick Save.
+- Verifies checksums and keeps a receive PIN, a chosen receive folder and transfer history.
+- Fits desktops and phones, in light and dark, in English and Simplified Chinese.
 
 ## Install
 
-Download the package for your platform from [Releases](https://github.com/oneo-me/nsgo-hando/releases/latest):
+Download the package for your device from the [latest release](https://github.com/nsgo-dev/nsgo-hando/releases/latest): a `.dmg` for macOS, a `-setup.exe` for Windows, a `.deb`, Arch package or AppImage for Linux, an `.apk` for Android or an unsigned `.ipa` for iOS. Or install it from a terminal:
 
-- macOS: `.dmg`
-- Windows: `-setup.exe`
-- Linux: `.deb` or Arch `.pkg.tar.gz`
-- Android: `.apk`
-- iOS: `.ipa`, unsigned unless a signing profile is configured
+```sh
+# macOS and Linux
+curl -fsSL https://github.com/nsgo-dev/nsgo-hando/releases/latest/download/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://github.com/nsgo-dev/nsgo-hando/releases/latest/download/install.ps1 | iex
+```
 
 ## Getting started
 
 1. Open Hando, or LocalSend, on two devices connected to the same Wi-Fi.
 2. Choose a device under **Nearby devices**.
-3. Pick files or a folder, or write a message, then press **Send**. On desktops, you can also drop files on a device.
+3. Pick files or a folder, or write a message, then press **Send**.
 4. Accept the transfer on the other device.
 
-Received files go to `Downloads/Hando` on desktops, or the app's folder on phones. Change the folder, the device name, the port, encryption and the receive PIN in **Settings**. Devices with a star are favorites: they stay in the list while offline, and Quick Save accepts their transfers without asking.
+The [user guide](https://nsgo.dev/hando/docs/) covers installing on each platform, updates, settings, troubleshooting, LocalSend compatibility and privacy.
 
 ## Development
 
@@ -73,11 +80,11 @@ go tool nsgo test -target macos     # run the tests in native windows
 go tool nsgo dev -target ios_simulator
 ```
 
-Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing the protocol or the app's state, and [AGENTS.md](AGENTS.md) for the working rules. User-visible changes go in [CHANGELOG.md](CHANGELOG.md).
+Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing the protocol or the app's state, and [AGENTS.md](AGENTS.md) for the working rules. The user guide lives in [docs/public/](docs/public/) and is published with the [nsgo.dev](https://github.com/nsgo-dev/nsgo-website) site.
 
-To release, set `version` in `nsgo.yaml`, move `Unreleased` in `CHANGELOG.md` under that version and push the tag `v<version>`: CI builds every package on a Mac and publishes them as the tag's GitHub release, with that section as its notes. Installed copies update from the release's appcasts, signed by the secret half of `nsgo.yaml`'s `updates.key`, which the repository's `NSGO_UPDATES_KEY` secret holds; keep it in a password manager too, as no other key signs updates the installed copies accept.
+To release, set `version` in `nsgo.yaml`, move `Unreleased` in `CHANGELOG.md` under that version and push the tag `v<version>`. CI builds every package on a Mac and publishes them as the tag's GitHub release, with that section as its notes.
 
-The website in [website/](website/README.md) is an Astro site deployed to GitHub Pages; run `bun install && bun run dev` there to preview it at `/nsgo-hando/`.
+Installed copies only accept updates signed by the secret half of `updates.key` in `nsgo.yaml`. The repository's `NSGO_UPDATES_KEY` secret holds it; keep a copy in a password manager too.
 
 ## License
 
