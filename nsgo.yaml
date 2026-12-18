@@ -33,7 +33,7 @@ android:
     - CHANGE_WIFI_MULTICAST_STATE
 
 release:
-  github: oneo-me/nsgo-hando
+  github: nsgo-dev/nsgo-hando
 
 # Downloads update themselves from the latest GitHub release's signed
 # update manifest, and copies built with NSGo 0.6 from its appcasts. The

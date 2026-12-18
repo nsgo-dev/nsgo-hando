@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
-	"github.com/oneo-me/nsgo-localsend/locales"
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
+	"github.com/nsgo-dev/nsgo-hando/locales"
 )
 
 // archiveEntry is one received file and its path in an archive.

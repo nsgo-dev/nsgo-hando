@@ -20,7 +20,7 @@ import (
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
 
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
 )
 
 // peer is a stand-in LocalSend device on the other end of the wire.

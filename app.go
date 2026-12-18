@@ -21,8 +21,8 @@ import (
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
-	"github.com/oneo-me/nsgo-localsend/locales"
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
+	"github.com/nsgo-dev/nsgo-hando/locales"
 )
 
 // desktopWidth is where the window takes the sidebar layout.

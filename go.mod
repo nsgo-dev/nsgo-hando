@@ -1,4 +1,4 @@
-module github.com/oneo-me/nsgo-localsend
+module github.com/nsgo-dev/nsgo-hando
 
 go 1.27.5
 

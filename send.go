@@ -18,8 +18,8 @@ import (
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
-	"github.com/oneo-me/nsgo-localsend/locales"
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
+	"github.com/nsgo-dev/nsgo-hando/locales"
 )
 
 // openSend shows the send dialog for a device.
