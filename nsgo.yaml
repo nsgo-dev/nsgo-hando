@@ -35,8 +35,9 @@ android:
 release:
   github: oneo-me/nsgo-hando
 
-# Downloads update themselves from the latest GitHub release's appcasts,
-# whose installers the secret half of this key signs, given to CI as the
-# NSGO_UPDATES_KEY secret.
+# Downloads update themselves from the latest GitHub release's signed
+# update manifest, and copies built with NSGo 0.6 from its appcasts. The
+# secret half of this key, given to CI as the NSGO_UPDATES_KEY secret,
+# signs the manifest and the installers.
 updates:
   key: jf+sY15rJDLA4ktuKCKSJPRoIjmh0Dv055tqmDcG0NM=

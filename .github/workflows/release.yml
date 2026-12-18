@@ -3,7 +3,7 @@ name: Release
 # Pushing a tag v<version>, the version nsgo.yaml names, builds every
 # package on a Mac and publishes the releases directory as its release,
 # with the version's section of CHANGELOG.md as its notes, and the
-# appcasts that installed copies update from.
+# update manifest and appcasts that installed copies update from.
 on:
   push:
     tags:
@@ -64,7 +64,7 @@ jobs:
         run: go tool nsgo test
       - name: Build
         env:
-          # Signs the installers each appcast offers, which installed
+          # Signs the update manifest and the installers that installed
           # copies update from.
           NSGO_UPDATES_KEY: ${{ secrets.NSGO_UPDATES_KEY }}
         run: |
