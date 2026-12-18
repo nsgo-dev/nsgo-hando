@@ -8,8 +8,8 @@ import (
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
-	"github.com/oneo-me/nsgo-localsend/locales"
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
+	"github.com/nsgo-dev/nsgo-hando/locales"
 )
 
 // nearbyPage shows this device, the network's state and nearby devices.

@@ -7,7 +7,7 @@ import (
 	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/updater"
 
-	"github.com/oneo-me/nsgo-localsend/locales"
+	"github.com/nsgo-dev/nsgo-hando/locales"
 )
 
 // installMenu gives macOS its menu bar: the app with its update check,

@@ -11,8 +11,8 @@ import (
 	"github.com/nsgo-dev/nsgo/ui"
 	"github.com/nsgo-dev/nsgo/updater"
 
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
-	"github.com/oneo-me/nsgo-localsend/locales"
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
+	"github.com/nsgo-dev/nsgo-hando/locales"
 )
 
 // settingsPage is the app's preferences as grouped lists, the way iOS's

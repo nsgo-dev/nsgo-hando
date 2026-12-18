@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
 )
 
 // A folder the user picked is what the receiver writes into when it has no path.

@@ -14,7 +14,7 @@ import (
 
 	"github.com/nsgo-dev/nsgo/nsgotest"
 
-	"github.com/oneo-me/nsgo-localsend/internal/localsend"
+	"github.com/nsgo-dev/nsgo-hando/internal/localsend"
 )
 
 // The README's screenshots in assets/screenshots: the nearby page with a
