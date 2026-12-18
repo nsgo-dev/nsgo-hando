@@ -33,7 +33,8 @@ Hando is a cross-platform file sharing app built with NSGo, compatible with Loca
 - Avoid labels and descriptions that restate a heading or a value; let the layout explain.
 - Write only what code and comments cannot show: purpose, boundaries and reasons, not names, fields, defaults or step-by-step behavior.
 - Keep each document within its budget; check its size after editing and trim it before handing off when it is over.
-- Record completed user-visible outcomes as one-clause `Unreleased` bullets in [CHANGELOG.md](CHANGELOG.md), ordered by type and merged by capability.
+- Record completed user-visible outcomes as fragments under [changelog.d/](changelog.d/), in the format its README gives, never directly in [CHANGELOG.md](CHANGELOG.md). Merge related work into one fragment.
+- At release time, rewrite `CHANGELOG.md` from the fragments as one flat section and delete them.
 - Repair documents you touch instead of only appending to them.
 - Keep [README.md](README.md) and [docs/readme/README.zh-CN.md](docs/readme/README.zh-CN.md) equivalent.
 - Update the user guide in `docs/public/` with any change a user notices. Write it for people who use Hando, keep `en/` and `zh/` page for page equivalent, and link between pages with relative `.md` links; nsgo.dev publishes it from `main`.

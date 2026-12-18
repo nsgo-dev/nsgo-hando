@@ -17,10 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/oneo-me"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-oneo--me-181717?logo=github&logoColor=white"></a>
-  <a href="https://oneo.me"><img alt="博客" src="https://img.shields.io/badge/%E5%8D%9A%E5%AE%A2-oneo.me-0969da"></a>
-  <a href="https://x.com/oneo666"><img alt="X" src="https://img.shields.io/badge/X-%40oneo666-000000?logo=x&logoColor=white"></a>
-  <a href="https://github.com/sponsors/oneo-me"><img alt="GitHub 赞助" src="https://img.shields.io/badge/GitHub%20%E8%B5%9E%E5%8A%A9-ea4aaa?logo=githubsponsors&logoColor=white"></a>
+  <a href="https://nsgo.dev"><img alt="官网" src="https://img.shields.io/badge/%E5%AE%98%E7%BD%91-nsgo.dev-0969da"></a>
+  <a href="https://nsgo.dev/sponsors/"><img alt="赞助" src="https://img.shields.io/badge/%E8%B5%9E%E5%8A%A9-nsgo.dev-ea4aaa"></a>
 </p>
 
 <p align="center">
@@ -70,7 +68,7 @@ irm https://github.com/nsgo-dev/nsgo-hando/releases/latest/download/install.ps1 
 
 ## 开发
 
-Hando 需要 Go 1.26 或更高版本。Apple 平台需要 Xcode，Android 需要 Android SDK 的 platform-tools。
+Hando 需要 Go 1.27.5 或更高版本。Apple 平台需要 Xcode，Android 需要 Android SDK 的 platform-tools。
 
 ```sh
 go tool nsgo dev                    # 在本机运行
@@ -82,7 +80,7 @@ go tool nsgo dev -target ios_simulator
 
 修改协议或应用状态前请阅读 [ARCHITECTURE.md](../../ARCHITECTURE.md)，工作规则见 [AGENTS.md](../../AGENTS.md)。用户指南位于 [docs/public/](../public/)，随 [nsgo.dev](https://github.com/nsgo-dev/nsgo-website) 网站发布。
 
-发布时修改 `nsgo.yaml` 的 `version`，把 `CHANGELOG.md` 的 `Unreleased` 移到该版本下，再推送标签 `v<version>`。CI 在 Mac 上构建所有安装包，发布为该标签的 GitHub Release，并以该章节作为更新说明。
+每项用户可见的改动都在 [changelog.d/](../../changelog.d/) 中添加一个片段。发布时修改 `nsgo.yaml` 的 `version`，用这些片段把 `CHANGELOG.md` 重写为该版本的章节并删除片段，再推送标签 `v<version>`。CI 在 Mac 上构建所有安装包，发布为该标签的 GitHub Release，并以该章节作为更新说明。
 
 已安装的应用只接受由 `nsgo.yaml` 中 `updates.key` 对应私钥签名的更新。私钥保存在仓库的 `NSGO_UPDATES_KEY` 密钥中；也请在密码管理器里备份一份。
 

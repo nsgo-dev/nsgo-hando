@@ -17,10 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/oneo-me"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-oneo--me-181717?logo=github&logoColor=white"></a>
-  <a href="https://oneo.me"><img alt="Blog" src="https://img.shields.io/badge/Blog-oneo.me-0969da"></a>
-  <a href="https://x.com/oneo666"><img alt="X" src="https://img.shields.io/badge/X-%40oneo666-000000?logo=x&logoColor=white"></a>
-  <a href="https://github.com/sponsors/oneo-me"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white"></a>
+  <a href="https://nsgo.dev"><img alt="Website" src="https://img.shields.io/badge/Website-nsgo.dev-0969da"></a>
+  <a href="https://nsgo.dev/sponsors/"><img alt="Sponsors" src="https://img.shields.io/badge/Sponsors-nsgo.dev-ea4aaa"></a>
 </p>
 
 <p align="center">
@@ -70,7 +68,7 @@ The [user guide](https://nsgo.dev/hando/docs/) covers installing on each platfor
 
 ## Development
 
-Hando needs Go 1.26 or later. Apple targets need Xcode, and Android needs the Android SDK's platform-tools.
+Hando needs Go 1.27.5 or later. Apple targets need Xcode, and Android needs the Android SDK's platform-tools.
 
 ```sh
 go tool nsgo dev                    # run on this machine
@@ -82,7 +80,7 @@ go tool nsgo dev -target ios_simulator
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) before changing the protocol or the app's state, and [AGENTS.md](AGENTS.md) for the working rules. The user guide lives in [docs/public/](docs/public/) and is published with the [nsgo.dev](https://github.com/nsgo-dev/nsgo-website) site.
 
-To release, set `version` in `nsgo.yaml`, move `Unreleased` in `CHANGELOG.md` under that version and push the tag `v<version>`. CI builds every package on a Mac and publishes them as the tag's GitHub release, with that section as its notes.
+Each user-visible change adds a fragment to [changelog.d/](changelog.d/). To release, set `version` in `nsgo.yaml`, rewrite `CHANGELOG.md` as that version's section from the fragments, delete them and push the tag `v<version>`. CI builds every package on a Mac and publishes them as the tag's GitHub release, with that section as its notes.
 
 Installed copies only accept updates signed by the secret half of `updates.key` in `nsgo.yaml`. The repository's `NSGO_UPDATES_KEY` secret holds it; keep a copy in a password manager too.
 
