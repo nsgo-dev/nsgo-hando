@@ -12,17 +12,19 @@ import (
 	"github.com/nsgo-dev/nsgo/core"
 )
 
-// The app counts its use in Umami in the one site it shares with the
-// website, which tags its visits "website": a pageview for each page
-// shown, tagged with the app's platform and carrying a random ID kept
-// in the storage, so that one install is one visitor. Development builds
-// (core.App), which test binaries are, and the web report nothing, and
-// the settings turn it off. Nothing about devices, files or transfers is
-// sent.
+// The app counts its use in the unified nsgo.dev Umami site under
+// /hando/app/, tagged "hando-app": a pageview for each page shown,
+// carrying a random ID kept in the storage, so that one install is one
+// visitor; Umami identifies the platform from the User-Agent.
+// Development builds (core.App), which test binaries are, and the web
+// report nothing, and the settings turn it off. Nothing about devices,
+// files or transfers is sent.
 const (
 	statsURL     = "https://umami.oneo.me/api/send"
-	statsWebsite = "c49d1ed4-6be7-42b4-a188-d44fe96d0b50"
-	statsHost    = "hando.oneo.me"
+	statsWebsite = "e8174058-eb31-40f8-bf9c-4ddc9ca5f4ac"
+	statsHost    = "nsgo.dev"
+	statsPath    = "/hando/app/"
+	statsTag     = "hando-app"
 )
 
 // installKey is the storage key of the install's ID.
@@ -83,9 +85,9 @@ func (a *app) reportUsage(cx *core.Scope) {
 			return
 		}
 		w := env.Window()
-		p := statsPayload{Website: statsWebsite, Hostname: statsHost, URL: "/" + shown, Title: shown,
+		p := statsPayload{Website: statsWebsite, Hostname: statsHost, URL: statsPath + shown, Title: shown,
 			Language: env.Locale(), Screen: fmt.Sprintf("%dx%d", int(w.Width), int(w.Height)),
-			Tag: string(env.OS()), ID: id, Name: name}
+			Tag: statsTag, ID: id, Name: name}
 		select {
 		case queue <- p:
 		default:
