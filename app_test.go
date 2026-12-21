@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -48,8 +47,10 @@ func TestDesktopLayout(t *testing.T) {
 	if !app.Exists("id:page-settings") {
 		t.Fatal("settings page did not open")
 	}
+	// The field starts with the default alias, which falls back to the hostname, and typing appends to it under the field's MaxLength, so it is cleared first: a long CI runner hostname left no room for the typed text.
+	app.Clear("id:settings-alias")
 	app.Type("id:settings-alias", "Ada")
-	if got := app.Find("id:settings-alias").Text; !strings.Contains(got, "Ada") {
+	if got := app.Find("id:settings-alias").Text; got != "Ada" {
 		t.Fatalf("alias field = %q", got)
 	}
 	app.Press("id:nav-transfers")
