@@ -84,6 +84,10 @@ go tool nsgo dev -target ios_simulator
 
 已安装的应用只接受由 `nsgo.yaml` 中 `updates.key` 对应私钥签名的更新。私钥保存在仓库的 `NSGO_UPDATES_KEY` 密钥中；也请在密码管理器里备份一份。
 
+## 赞助
+
+<a href="https://blacksmith.sh"><img src="../../.github/sponsors/blacksmith-powered-wob.png" alt="CI powered by Blacksmith" width="300"></a>
+
 ## 许可证
 
 Hando 使用 [MIT 许可证](../../LICENSE)。它实现了 [LocalSend 协议](https://github.com/localsend/protocol)，与 LocalSend 项目没有隶属关系。

@@ -84,6 +84,10 @@ Each user-visible change adds a fragment to [changelog.d/](changelog.d/). To rel
 
 Installed copies only accept updates signed by the secret half of `updates.key` in `nsgo.yaml`. The repository's `NSGO_UPDATES_KEY` secret holds it; keep a copy in a password manager too.
 
+## Sponsors
+
+<a href="https://blacksmith.sh"><img src=".github/sponsors/blacksmith-powered-wob.png" alt="CI powered by Blacksmith" width="300"></a>
+
 ## License
 
 Hando is licensed under the [MIT License](LICENSE). It implements the [LocalSend protocol](https://github.com/localsend/protocol) and is not affiliated with the LocalSend project.
