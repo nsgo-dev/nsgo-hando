@@ -68,7 +68,6 @@ func (a *app) sendDialogBody(cx *core.Scope, target localsend.Device) core.Node 
 
 // sendForm is the dialog's body: chosen files and a message.
 func (a *app) sendForm(cx *core.Scope) core.Node {
-	colors := ui.ColorsOf(cx)
 	l := locales.For(cx)
 	files := a.sendFiles.Get()
 	scanning := a.scanning.Get()
@@ -82,20 +81,18 @@ func (a *app) sendForm(cx *core.Scope) core.Node {
 	}})
 	if scanning {
 		body = append(body, core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8, Padding: core.Symmetric(8, 10),
-			CornerRadius: 8}, StyleFunc: ui.Filled(colors.Inset), Children: []core.Node{
+			CornerRadius: 8, Background: ui.ColorInset}, Children: []core.Node{
 			ui.Spinner{Size: 16},
-			core.Text{Content: l.Refreshing(), Style: ui.TypeCaption, StyleFunc: ui.Colored(colors.Muted)},
+			core.Text{Content: l.Refreshing(), Style: ui.TypeCaption.Merge(core.Style{Color: core.ColorTextMuted})},
 		}})
 	}
 	body = append(body, core.Show{When: func() bool {
 		return len(a.sendFiles.Get()) == 0 && strings.TrimSpace(a.sendMsg.Get()) == "" && !a.scanning.Get()
 	}, Then: func(cx *core.Scope) core.Node {
-		return core.View{Style: core.Style{Padding: core.Symmetric(20, 16), Gap: 4, AlignItems: core.AlignCenter, CornerRadius: 10},
-			StyleFunc: ui.Filled(colors.Inset), Children: []core.Node{
-				core.Text{Content: l.NoFilesYet(), Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
-				core.Text{Content: l.NoFilesYetDetail(), MaxLines: 2, Style: core.Style{FontSize: 12, TextAlign: core.TextAlignCenter},
-					StyleFunc: ui.Colored(colors.Muted)},
-			}}
+		return core.View{Style: core.Style{Padding: core.Symmetric(20, 16), Gap: 4, AlignItems: core.AlignCenter, CornerRadius: 10, Background: ui.ColorInset}, Children: []core.Node{
+			core.Text{Content: l.NoFilesYet(), Style: ui.TypeLabel.Merge(core.Style{Color: core.ColorText})},
+			core.Text{Content: l.NoFilesYetDetail(), MaxLines: 2, Style: core.Style{FontSize: 12, TextAlign: core.TextAlignCenter, Color: core.ColorTextMuted}},
+		}}
 	}})
 	if len(files) > 0 {
 		rows := make([]core.Node, 0, len(files))
@@ -108,7 +105,7 @@ func (a *app) sendForm(cx *core.Scope) core.Node {
 		}})
 	}
 	body = append(body, core.View{Style: core.Style{Gap: 6}, Children: []core.Node{
-		core.Text{Content: l.Message(), Style: ui.TypeCaption, StyleFunc: ui.Colored(colors.Muted)},
+		core.Text{Content: l.Message(), Style: ui.TypeCaption.Merge(core.Style{Color: core.ColorTextMuted})},
 		ui.Input{Value: a.sendMsg.Get, OnChange: a.sendMsg.Set, Multiline: true, Placeholder: l.MessagePlaceholder(),
 			MaxLength: 4000, Label: l.Message(), TestID: "send-message"},
 	}})
@@ -127,8 +124,8 @@ func dropHint(cx *core.Scope) core.Node {
 		CornerRadius: 10, BorderWidth: 2, BorderStyle: core.BorderDashed}, StyleFunc: func() core.Style {
 		return core.Style{Background: ui.TintsOf(cx).Accent().Over(colors.Surface()), BorderColor: colors.Accent()}
 	}, Children: []core.Node{
-		ui.IconOf(lucide.FilePlus, 22, colors.Accent),
-		core.Text{Content: locales.DropToAdd(cx), Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Accent)},
+		glyph(lucide.FilePlus, 22, core.ColorAccent),
+		core.Text{Content: locales.DropToAdd(cx), Style: ui.TypeLabel.Merge(core.Style{Color: core.ColorAccent})},
 	}}
 }
 
@@ -140,16 +137,16 @@ func (a *app) sendFileRow(cx *core.Scope, f sendFile) core.Node {
 		name = f.Preview
 	}
 	return core.View{TestID: "send-file-" + f.ID, Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8, Padding: core.Symmetric(5, 6),
-		CornerRadius: 8}, StyleFunc: ui.Filled(colors.Inset), Children: []core.Node{
+		CornerRadius: 8, Background: ui.ColorInset}, Children: []core.Node{
 		deviceTile(cx, fileIcon(f.Name, f.MIME), false, 30),
 		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 0}, Children: []core.Node{
-			core.Text{Content: name, MaxLines: 1, Style: ui.TypeBody, StyleFunc: ui.Colored(colors.Text)},
+			core.Text{Content: name, MaxLines: 1, Style: ui.TypeBody.Merge(core.Style{Color: core.ColorText})},
 			core.Text{Content: func() string {
 				if f.Text {
 					return locales.TextMessage(cx)
 				}
 				return formatBytes(f.Size)
-			}(), MaxLines: 1, Style: core.Style{FontSize: 11}, StyleFunc: ui.Colored(colors.Muted)},
+			}(), MaxLines: 1, Style: core.Style{FontSize: 11, Color: core.ColorTextMuted}},
 		}},
 		ui.IconButton{Icon: lucide.X, Label: locales.Remove(cx), Size: 24, IconSize: 13, Tint: colors.Muted,
 			OnPress: func() { a.removeSendFile(f.ID) }, TestID: "remove-file"},
@@ -618,7 +615,7 @@ func (a *app) pinDialog(cx *core.Scope) core.Node {
 	return core.Show{When: func() bool { return a.pinPrompt.Get() != nil }, Then: func(cx *core.Scope) core.Node {
 		prompt := *a.pinPrompt.Get()
 		l := locales.For(cx)
-		var wrong core.Node = core.Text{Content: l.PinWrong(), Style: core.Style{FontSize: 12}, StyleFunc: ui.Colored(ui.ColorsOf(cx).Danger)}
+		var wrong core.Node = core.Text{Content: l.PinWrong(), Style: core.Style{FontSize: 12, Color: core.ColorDanger}}
 		if !prompt.Wrong {
 			wrong = nil
 		}

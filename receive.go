@@ -72,12 +72,11 @@ func (a *app) incomingBody(cx *core.Scope) core.Node {
 	l := locales.For(cx)
 	req := inc.Req
 	sender := core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10, Padding: core.Symmetric(8, 10),
-		CornerRadius: 10}, StyleFunc: ui.Filled(colors.Inset), Children: []core.Node{
+		CornerRadius: 10, Background: ui.ColorInset}, Children: []core.Node{
 		deviceTile(cx, deviceIcon(req.Sender), true, 36),
 		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
-			core.Text{Content: req.Sender.Alias, MaxLines: 1, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
-			core.Text{Content: deviceTypeLabel(cx, req.Sender.DeviceType) + " · " + req.Sender.IP, MaxLines: 1, Style: core.Style{FontSize: 11},
-				StyleFunc: ui.Colored(colors.Muted)},
+			core.Text{Content: req.Sender.Alias, MaxLines: 1, Style: ui.TypeLabel.Merge(core.Style{Color: core.ColorText})},
+			core.Text{Content: deviceTypeLabel(cx, req.Sender.DeviceType) + " · " + req.Sender.IP, MaxLines: 1, Style: core.Style{FontSize: 11, Color: core.ColorTextMuted}},
 		}},
 		ui.IconButton{Icon: lucide.Star, Tint: func() core.Color {
 			if a.favoriteTracked(req.Sender.Fingerprint) {
@@ -105,18 +104,17 @@ func (a *app) incomingBody(cx *core.Scope) core.Node {
 				Label: file.FileName, TestID: "incoming-check"},
 			deviceTile(cx, fileIcon(file.FileName, file.FileType), false, 28),
 			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 0}, Children: []core.Node{
-				core.Text{Content: file.FileName, MaxLines: 1, Style: ui.TypeBody, StyleFunc: ui.Colored(colors.Text)},
-				core.Text{Content: detail, MaxLines: 1, Style: core.Style{FontSize: 11}, StyleFunc: ui.Colored(colors.Muted)},
+				core.Text{Content: file.FileName, MaxLines: 1, Style: ui.TypeBody.Merge(core.Style{Color: core.ColorText})},
+				core.Text{Content: detail, MaxLines: 1, Style: core.Style{FontSize: 11, Color: core.ColorTextMuted}},
 			}},
 		}})
 	}
 	return core.View{Style: core.Style{Gap: 10, MinWidth: core.Pt(340), MaxWidth: core.Pt(560)}, Children: []core.Node{
 		sender,
 		core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8}, Children: []core.Node{
-			core.Text{Content: l.IncomingQuestion(), Style: ui.TypeCaption, StyleFunc: ui.Colored(colors.Muted)},
+			core.Text{Content: l.IncomingQuestion(), Style: ui.TypeCaption.Merge(core.Style{Color: core.ColorTextMuted})},
 			core.View{Style: core.Style{FlexGrow: 1}},
-			core.Text{ContentFunc: func() string { return l.FilesSelected(a.selectedIncomingCount()) }, Style: ui.TypeCaption,
-				StyleFunc: ui.Colored(colors.Muted)},
+			core.Text{ContentFunc: func() string { return l.FilesSelected(a.selectedIncomingCount()) }, Style: ui.TypeCaption.Merge(core.Style{Color: core.ColorTextMuted})},
 		}},
 		core.Scroll{Style: core.Style{MaxHeight: core.Pt(280)}, Children: []core.Node{
 			core.View{Style: core.Style{Gap: 2, Padding: core.Edges{Right: 4}}, Children: rows},

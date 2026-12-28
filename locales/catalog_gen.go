@@ -386,33 +386,289 @@ var keyOfText = [numTexts]string{
 	"menuShowSidebar",
 }
 
-// textsEn are the messages without arguments in en.
-var textsEn = i18n.NewTexts("HandoPrivate file sharing on your local networkNearbyTransfersSettingsNearby devicesTransfersSettingsThis deviceYouOnlineOfflineNo devices nearbyMake sure the other device is on the same Wi-Fi and has Hando or LocalSend open.RefreshSearching the local network…SendChoose filesChoose folderMessageWrite a message…No files chosen yetChoose files or a folder, or write a message.Release to add the filesChoose a device to send the dropped files to.RemoveClearCancelAcceptDeclineIncoming filesAccept the transfer?No files selected.Accept selectedEnter PINPINThat PIN was not accepted.WaitingTransferringReceivingSendingCompressingCompletedFailedCancelledDeclinedThe received folder could not be compressed.No transfers yetFiles you send or receive show here with their progress.In progressHistoryClear historyIdentityThe name nearby devices see.Device nameMy deviceDevice typeDesktopMobileWebServerNetworkWhere other devices reach this one.PortLocalSend devices use 53317 by default. Both devices must use the same port.EncryptionHTTPS encrypts transfers. Turn it off to work with older setups.On (HTTPS)Off (HTTP)Receive PINAsk senders for this PIN before they can send files. Leave empty for none.NoneReceivingWhere and how received files are saved.Quick saveAccept files from favorite devices without asking.Save received files toApp folderChoose…Use defaultVerify checksumsReject a file whose SHA-256 does not match what the sender offered.AppearanceHow the app looks and speaks.AppearanceFollow systemLightDarkLanguageFollow systemEnglish简体中文PrivacySend usage statisticsSend which pages are opened and for how long, with no personal data, devices or files, to help improve Hando.AboutLocalSend protocolVersionFingerprintThe receiver could not startReceiver is offApplySavedFavoriteRemove favoriteFavoritesDevicesActivityAppHistory clearedSearching the local network…The receiver asked for a PIN.The receiver is busy with another transfer.The receiver declined the transfer.The receiver needs none of the files.The transfer was cancelled.SettingsToggle sidebarCloseRetryMessageText messageA native file sharing app built with NSGo, compatible with LocalSend.OpenShareOpen folderLocal networkResize sidebarThat folder cannot be used on this platform.Hando can no longer save to the chosen folder. Choose it again in Settings.Browser buildReceiving and device discovery need native sockets. Use the desktop, iOS or Android app to move files.Settings…Check for Updates…EditViewWindowShow Sidebar",
-	[]uint16{
-		5, 42, 6, 9, 8, 14, 9, 8, 11, 3, 6, 7, 17, 80, 7, 30,
-		4, 12, 13, 7, 18, 19, 45, 24, 45, 6, 5, 6, 6, 7, 14, 20,
-		18, 15, 9, 3, 26, 7, 12, 9, 7, 11, 9, 6, 9, 8, 44, 16,
-		56, 11, 7, 13, 8, 28, 11, 9, 11, 7, 6, 3, 6, 7, 35, 4,
-		76, 10, 64, 10, 10, 11, 74, 4, 9, 39, 10, 50, 22, 10, 9, 11,
-		16, 67, 10, 29, 10, 13, 5, 4, 8, 13, 7, 12, 7, 21, 109, 5,
-		18, 7, 11, 28, 15, 5, 5, 8, 15, 9, 7, 8, 3, 15, 30, 29,
-		43, 35, 37, 27, 8, 14, 5, 5, 7, 12, 69, 4, 5, 11, 13, 14,
-		44, 75, 13, 102, 11, 20, 4, 4, 6, 12,
-	})
+// textsEn are the messages without arguments in en, one a line.
+var textsEn = i18n.NewTextLines(`
+Hando
+Private file sharing on your local network
+Nearby
+Transfers
+Settings
+Nearby devices
+Transfers
+Settings
+This device
+You
+Online
+Offline
+No devices nearby
+Make sure the other device is on the same Wi-Fi and has Hando or LocalSend open.
+Refresh
+Searching the local network…
+Send
+Choose files
+Choose folder
+Message
+Write a message…
+No files chosen yet
+Choose files or a folder, or write a message.
+Release to add the files
+Choose a device to send the dropped files to.
+Remove
+Clear
+Cancel
+Accept
+Decline
+Incoming files
+Accept the transfer?
+No files selected.
+Accept selected
+Enter PIN
+PIN
+That PIN was not accepted.
+Waiting
+Transferring
+Receiving
+Sending
+Compressing
+Completed
+Failed
+Cancelled
+Declined
+The received folder could not be compressed.
+No transfers yet
+Files you send or receive show here with their progress.
+In progress
+History
+Clear history
+Identity
+The name nearby devices see.
+Device name
+My device
+Device type
+Desktop
+Mobile
+Web
+Server
+Network
+Where other devices reach this one.
+Port
+LocalSend devices use 53317 by default. Both devices must use the same port.
+Encryption
+HTTPS encrypts transfers. Turn it off to work with older setups.
+On (HTTPS)
+Off (HTTP)
+Receive PIN
+Ask senders for this PIN before they can send files. Leave empty for none.
+None
+Receiving
+Where and how received files are saved.
+Quick save
+Accept files from favorite devices without asking.
+Save received files to
+App folder
+Choose…
+Use default
+Verify checksums
+Reject a file whose SHA-256 does not match what the sender offered.
+Appearance
+How the app looks and speaks.
+Appearance
+Follow system
+Light
+Dark
+Language
+Follow system
+English
+简体中文
+Privacy
+Send usage statistics
+Send which pages are opened and for how long, with no personal data, devices or files, to help improve Hando.
+About
+LocalSend protocol
+Version
+Fingerprint
+The receiver could not start
+Receiver is off
+Apply
+Saved
+Favorite
+Remove favorite
+Favorites
+Devices
+Activity
+App
+History cleared
+Searching the local network…
+The receiver asked for a PIN.
+The receiver is busy with another transfer.
+The receiver declined the transfer.
+The receiver needs none of the files.
+The transfer was cancelled.
+Settings
+Toggle sidebar
+Close
+Retry
+Message
+Text message
+A native file sharing app built with NSGo, compatible with LocalSend.
+Open
+Share
+Open folder
+Local network
+Resize sidebar
+That folder cannot be used on this platform.
+Hando can no longer save to the chosen folder. Choose it again in Settings.
+Browser build
+Receiving and device discovery need native sockets. Use the desktop, iOS or Android app to move files.
+Settings…
+Check for Updates…
+Edit
+View
+Window
+Show Sidebar
+`)
 
-// textsZhHans are the messages without arguments in zh-Hans.
-var textsZhHans = i18n.NewTexts("Hando在局域网内私密地传输文件附近传输设置附近设备传输设置本机你在线离线附近没有设备请确认另一台设备连接了同一个 Wi-Fi，并已打开 Hando 或 LocalSend。刷新正在搜索局域网…发送选择文件选择文件夹文字消息写一条消息…还没有选择文件选择文件或文件夹，也可以写一条消息。松开以添加这些文件选择一台设备来发送拖入的文件。移除清空取消接收拒绝收到文件接收这次传输吗？没有选择文件。接收所选文件输入 PINPINPIN 不正确。等待中传输中接收中发送中正在压缩已完成失败已取消已拒绝无法压缩接收到的文件夹。还没有传输你发送或接收的文件会在这里显示进度。进行中历史记录清空历史记录设备身份附近设备看到的名称。设备名称我的设备设备类型桌面设备移动设备网页服务器网络其他设备连接本机的方式。端口LocalSend 设备默认使用 53317。两台设备必须使用相同端口。加密HTTPS 会加密传输。关闭后可兼容较旧的设置。开启（HTTPS）关闭（HTTP）接收 PIN发送方需要输入此 PIN 才能发送文件。留空表示不要求。无接收接收的文件保存在哪里，以及如何处理。快速保存自动接收收藏设备发来的文件，不再询问。接收文件保存到应用文件夹选择…使用默认文件夹校验文件收到文件的 SHA-256 与发送方不一致时拒绝该文件。外观应用的显示方式和语言。外观跟随系统浅色深色语言跟随系统English简体中文隐私发送使用统计发送打开了哪些页面及使用时长，不含个人信息、设备或文件，帮助改进 Hando。关于LocalSend 协议版本指纹接收服务无法启动接收服务未启动应用已保存收藏取消收藏收藏设备活动应用历史记录已清空正在搜索局域网…接收方要求输入 PIN。接收方正在处理另一次传输。接收方拒绝了这次传输。接收方不需要这些文件。传输已取消。设置显示或隐藏侧边栏关闭重试消息文字消息使用 NSGo 构建的原生文件互传应用，与 LocalSend 兼容。打开分享打开文件夹局域网调整侧边栏宽度此平台无法使用该文件夹。Hando 已无法保存到所选文件夹，请在设置中重新选择。网页版本接收文件与发现设备需要原生网络套接字。请使用桌面、iOS 或 Android 应用传输文件。设置…检查更新…编辑显示窗口显示侧边栏",
-	[]uint16{
-		5, 36, 6, 6, 6, 12, 6, 6, 6, 3, 6, 6, 18, 86, 6, 24,
-		6, 12, 15, 12, 18, 21, 54, 27, 45, 6, 6, 6, 6, 6, 12, 24,
-		21, 18, 10, 3, 16, 9, 9, 9, 9, 12, 9, 6, 9, 9, 36, 15,
-		54, 9, 12, 18, 12, 30, 12, 12, 12, 12, 12, 6, 9, 6, 36, 6,
-		76, 6, 60, 17, 16, 10, 74, 3, 6, 54, 12, 57, 21, 15, 9, 21,
-		12, 66, 6, 33, 6, 12, 6, 6, 6, 12, 7, 12, 6, 18, 105, 6,
-		16, 6, 6, 24, 21, 6, 9, 6, 12, 6, 6, 6, 6, 21, 24, 28,
-		39, 33, 33, 18, 6, 24, 6, 6, 6, 12, 71, 6, 6, 15, 9, 21,
-		36, 72, 12, 112, 9, 15, 6, 6, 6, 15,
-	})
+// textsZhHans are the messages without arguments in zh-Hans, one a line.
+var textsZhHans = i18n.NewTextLines(`
+Hando
+在局域网内私密地传输文件
+附近
+传输
+设置
+附近设备
+传输
+设置
+本机
+你
+在线
+离线
+附近没有设备
+请确认另一台设备连接了同一个 Wi-Fi，并已打开 Hando 或 LocalSend。
+刷新
+正在搜索局域网…
+发送
+选择文件
+选择文件夹
+文字消息
+写一条消息…
+还没有选择文件
+选择文件或文件夹，也可以写一条消息。
+松开以添加这些文件
+选择一台设备来发送拖入的文件。
+移除
+清空
+取消
+接收
+拒绝
+收到文件
+接收这次传输吗？
+没有选择文件。
+接收所选文件
+输入 PIN
+PIN
+PIN 不正确。
+等待中
+传输中
+接收中
+发送中
+正在压缩
+已完成
+失败
+已取消
+已拒绝
+无法压缩接收到的文件夹。
+还没有传输
+你发送或接收的文件会在这里显示进度。
+进行中
+历史记录
+清空历史记录
+设备身份
+附近设备看到的名称。
+设备名称
+我的设备
+设备类型
+桌面设备
+移动设备
+网页
+服务器
+网络
+其他设备连接本机的方式。
+端口
+LocalSend 设备默认使用 53317。两台设备必须使用相同端口。
+加密
+HTTPS 会加密传输。关闭后可兼容较旧的设置。
+开启（HTTPS）
+关闭（HTTP）
+接收 PIN
+发送方需要输入此 PIN 才能发送文件。留空表示不要求。
+无
+接收
+接收的文件保存在哪里，以及如何处理。
+快速保存
+自动接收收藏设备发来的文件，不再询问。
+接收文件保存到
+应用文件夹
+选择…
+使用默认文件夹
+校验文件
+收到文件的 SHA-256 与发送方不一致时拒绝该文件。
+外观
+应用的显示方式和语言。
+外观
+跟随系统
+浅色
+深色
+语言
+跟随系统
+English
+简体中文
+隐私
+发送使用统计
+发送打开了哪些页面及使用时长，不含个人信息、设备或文件，帮助改进 Hando。
+关于
+LocalSend 协议
+版本
+指纹
+接收服务无法启动
+接收服务未启动
+应用
+已保存
+收藏
+取消收藏
+收藏
+设备
+活动
+应用
+历史记录已清空
+正在搜索局域网…
+接收方要求输入 PIN。
+接收方正在处理另一次传输。
+接收方拒绝了这次传输。
+接收方不需要这些文件。
+传输已取消。
+设置
+显示或隐藏侧边栏
+关闭
+重试
+消息
+文字消息
+使用 NSGo 构建的原生文件互传应用，与 LocalSend 兼容。
+打开
+分享
+打开文件夹
+局域网
+调整侧边栏宽度
+此平台无法使用该文件夹。
+Hando 已无法保存到所选文件夹，请在设置中重新选择。
+网页版本
+接收文件与发现设备需要原生网络套接字。请使用桌面、iOS 或 Android 应用传输文件。
+设置…
+检查更新…
+编辑
+显示
+窗口
+显示侧边栏
+`)
 
 // texts returns the messages without arguments in lang, nil for a
 // language the catalog lacks.

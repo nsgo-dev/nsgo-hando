@@ -32,6 +32,11 @@ android:
     - ACCESS_WIFI_STATE
     - CHANGE_WIFI_MULTICAST_STATE
 
+# Signs the macOS app ad hoc: installed copies refuse an update whose
+# signature does not verify.
+sign:
+  identity: "-"
+
 release:
   github: nsgo-dev/nsgo-hando
 
