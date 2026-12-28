@@ -122,9 +122,8 @@ func (a *app) pageScroll(cx *core.Scope, page, testID string, content core.Node)
 // the end.
 func (a *app) titleRow(cx *core.Scope, page string) core.Node {
 	l := locales.For(cx)
-	colors := ui.ColorsOf(cx)
 	children := []core.Node{core.Text{ContentFunc: func() string { return a.titleOf(cx, page) }, Role: core.RoleHeader, MaxLines: 1,
-		Style: core.Style{FontSize: 34, LineHeight: 41, FontWeight: ui.Bold, FlexGrow: 1, FlexShrink: core.Shrink(1)}, StyleFunc: ui.Colored(colors.Text)}}
+		Style: core.Style{FontSize: 34, LineHeight: 41, FontWeight: ui.Bold, FlexGrow: 1, FlexShrink: core.Shrink(1), Color: core.ColorText}}}
 	switch page {
 	case "nearby":
 		children = append(children, glassButton(cx, func() *core.SVG {
@@ -153,7 +152,7 @@ func glassButton(cx *core.Scope, icon func() *core.SVG, label string, disabled f
 		Style: core.Style{Width: core.Pt(44), Height: core.Pt(44), CornerRadius: 22, FlexShrink: core.NoShrink, AlignItems: core.AlignCenter,
 			JustifyContent: core.JustifyCenter, GlassEffect: core.GlassRegular, BackdropFilters: []core.Filter{core.Blur(24)}},
 		StyleFunc: func() core.Style { return core.Style{Background: ui.Alpha(colors.Surface(), 0.55)} },
-		Children:  []core.Node{ui.IconOf(icon, 20, colors.Text)}}
+		Children:  []core.Node{glyph(icon, 20, core.ColorText)}}
 }
 
 // pageStack keeps every desktop page mounted, showing the chosen one.
@@ -185,9 +184,8 @@ func (a *app) titleOf(cx *core.Scope, page string) string {
 
 // headerTitle is the page's name in the shell's header.
 func (a *app) headerTitle(cx *core.Scope) core.Node {
-	colors := ui.ColorsOf(cx)
 	return core.Text{ContentFunc: func() string { return a.pageTitle(cx) }, Role: core.RoleHeader, MaxLines: 1,
-		Style: ui.TypeTitle.Merge(core.Style{FlexShrink: core.Shrink(1)}), StyleFunc: ui.Colored(colors.Text)}
+		Style: ui.TypeTitle.Merge(core.Style{FlexShrink: core.Shrink(1), Color: core.ColorText})}
 }
 
 // headerActions are the chosen page's buttons.
@@ -318,14 +316,14 @@ func (a *app) sidebarFooter(cx *core.Scope) core.Node {
 			deviceTile(cx, deviceIconForSelf(a.dtype), true, 34),
 			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 3}, Children: []core.Node{
 				core.Text{ContentFunc: func() string { return a.settings.Get().Alias }, MaxLines: 1,
-					Style: ui.TypeLabel.Merge(core.Style{FlexShrink: core.Shrink(1), MinWidth: core.Pt(0)}), StyleFunc: ui.Colored(colors.Text)},
+					Style: ui.TypeLabel.Merge(core.Style{FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Color: core.ColorText})},
 				core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6, MinWidth: core.Pt(0)}, Children: []core.Node{
-					core.View{Style: core.Style{Width: core.Pt(6), Height: core.Pt(6), CornerRadius: 3, FlexShrink: core.NoShrink}, StyleFunc: ui.Filled(statusColor)},
+					core.View{Style: core.Style{Width: core.Pt(6), Height: core.Pt(6), CornerRadius: 3, FlexShrink: core.NoShrink}, StyleFunc: func() core.Style { return core.Style{Background: statusColor()} }},
 					core.Text{ContentFunc: status, MaxLines: 1, Style: core.Style{FontSize: 11, LineHeight: 14, FontVariant: core.FontTabularNums,
-						FlexShrink: core.Shrink(1), MinWidth: core.Pt(0)}, StyleFunc: ui.Colored(colors.Muted)},
+						FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Color: core.ColorTextMuted}},
 				}},
 			}},
-			ui.IconOf(lucide.ChevronRight, 14, colors.Faint),
+			glyph(lucide.ChevronRight, 14, ui.ColorFaint),
 		}}
 }
 
@@ -392,20 +390,22 @@ func deviceTile(cx *core.Scope, icon func() *core.SVG, accent bool, size core.Po
 	if size == 0 {
 		size = 38
 	}
+	fg := core.ColorTextMuted
+	if accent {
+		fg = core.ColorAccent
+	}
 	return core.View{Style: core.Style{Width: core.Pt(size), Height: core.Pt(size), FlexShrink: core.NoShrink, CornerRadius: size * 0.28,
 		AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter}, StyleFunc: func() core.Style {
-		colors := ui.ColorsOf(cx)
 		if accent {
 			return core.Style{Background: ui.TintsOf(cx).Accent()}
 		}
-		return core.Style{Background: colors.Inset()}
-	}, Children: []core.Node{ui.IconOf(icon, size*0.5, func() core.Color {
-		colors := ui.ColorsOf(cx)
-		if accent {
-			return colors.Accent()
-		}
-		return colors.Muted()
-	})}}
+		return core.Style{Background: ui.ColorInset}
+	}, Children: []core.Node{glyph(icon, size*0.5, fg)}}
+}
+
+// glyph draws the icon svg returns, which it follows, size points square.
+func glyph(svg func() *core.SVG, size core.Points, color core.Color) core.Node {
+	return core.Icon{SVGFunc: svg, Style: core.Style{Width: core.Pt(size), Height: core.Pt(size), Color: color}}
 }
 
 // bottomGap keeps a page's last content above a floating tab bar.

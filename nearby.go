@@ -63,8 +63,8 @@ func (a *app) ownCardBody(cx *core.Scope) core.Node {
 		return colors.Up()
 	}
 	self := a.selfDevice()
-	return core.View{TestID: "this-device", Style: core.Style{Padding: core.All(18), Gap: 14}, StyleFunc: func() core.Style {
-		return ui.CardStyle(cx).Merge(core.Style{Shadows: ui.FinOf(cx).Raised().Shadows})
+	return core.View{TestID: "this-device", Style: ui.CardStyle.Merge(core.Style{Padding: core.All(18), Gap: 14}), StyleFunc: func() core.Style {
+		return core.Style{Shadows: ui.FinOf(cx).Raised().Shadows}
 	},
 		Children: []core.Node{
 			core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 12}, Children: []core.Node{
@@ -72,7 +72,7 @@ func (a *app) ownCardBody(cx *core.Scope) core.Node {
 				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
 					core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8}, Children: []core.Node{
 						core.Text{ContentFunc: func() string { return a.settings.Get().Alias }, MaxLines: 1,
-							Style: ui.TypeTitle.Merge(core.Style{FlexShrink: core.Shrink(1)}), StyleFunc: ui.Colored(colors.Text)},
+							Style: ui.TypeTitle.Merge(core.Style{FlexShrink: core.Shrink(1), Color: core.ColorText})},
 						ui.Badge{Text: l.You(), Variant: ui.BadgeAccent},
 					}},
 					core.Text{ContentFunc: func() string {
@@ -81,14 +81,14 @@ func (a *app) ownCardBody(cx *core.Scope) core.Node {
 							model = deviceTypeLabel(cx, self.DeviceType)
 						}
 						return model
-					}, MaxLines: 1, Style: ui.TypeBody, StyleFunc: ui.Colored(colors.Muted)},
+					}, MaxLines: 1, Style: ui.TypeBody.Merge(core.Style{Color: core.ColorTextMuted})},
 				}},
 				ui.IconButton{Icon: lucide.Settings, Label: l.Settings(), Tint: colors.Muted, OnPress: func() { a.page.Set("settings") }, TestID: "open-settings"},
 			}},
 			core.View{Style: core.Style{Direction: core.Row, Wrap: core.Wrap, AlignItems: core.AlignCenter, Gap: 8}, Children: a.addresses(cx)},
 			core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8}, Children: []core.Node{
 				statusDot(cx, statusColor, func() bool { return !a.offline && a.serverErr.Get() == "" && a.nodeReady.Get() }),
-				core.Text{ContentFunc: status, MaxLines: 1, Style: ui.TypeCaption.Merge(core.Style{FlexShrink: core.Shrink(1)}), StyleFunc: ui.Colored(colors.Muted)},
+				core.Text{ContentFunc: status, MaxLines: 1, Style: ui.TypeCaption.Merge(core.Style{FlexShrink: core.Shrink(1), Color: core.ColorTextMuted})},
 				core.View{Style: core.Style{FlexGrow: 1}},
 				ui.Badge{TextFunc: func() string {
 					if a.settings.Get().Protocol == localsend.ProtocolHTTPS {
@@ -119,13 +119,12 @@ func (a *app) addresses(cx *core.Scope) []core.Node {
 			CornerRadius: 7, BorderWidth: 1}, StyleFunc: func() core.Style {
 			return core.Style{Background: colors.Inset(), BorderColor: colors.Border()}
 		}, Children: []core.Node{
-			ui.IconOf(lucide.Wifi, 12, colors.Muted),
-			core.Text{Content: host + ":" + itoa(self.Port), Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums},
-				StyleFunc: ui.Colored(colors.Muted)},
+			glyph(lucide.Wifi, 12, core.ColorTextMuted),
+			core.Text{Content: host + ":" + itoa(self.Port), Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums, Color: core.ColorTextMuted}},
 		}})
 	}
 	out = append(out, core.Text{Content: shortFingerprint(self.Fingerprint), MaxLines: 1,
-		Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums, FlexShrink: core.Shrink(1)}, StyleFunc: ui.Colored(colors.Faint)})
+		Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums, FlexShrink: core.Shrink(1), Color: ui.ColorFaint}})
 	return out
 }
 
@@ -134,22 +133,22 @@ func (a *app) networkBanners(cx *core.Scope) core.Node {
 	l := locales.For(cx)
 	return core.Group{
 		core.Show{When: func() bool { return a.cx.Env().OS() == core.OSWeb }, Then: func(cx *core.Scope) core.Node {
-			return a.banner(cx, ui.TintsOf(cx).Info(), ui.ColorsOf(cx).Info, lucide.Globe, l.WebTitle(),
+			return a.banner(cx, ui.TintsOf(cx).Info(), ui.ColorInfo, lucide.Globe, l.WebTitle(),
 				l.WebDetail(), "", nil, "web-notice")
 		}},
 		core.Show{When: func() bool { return a.serverErr.Get() != "" }, Then: func(cx *core.Scope) core.Node {
-			return a.banner(cx, ui.TintsOf(cx).Danger(), ui.ColorsOf(cx).Danger, lucide.CircleAlert, l.ServerErrorTitle(),
+			return a.banner(cx, ui.TintsOf(cx).Danger(), core.ColorDanger, lucide.CircleAlert, l.ServerErrorTitle(),
 				a.serverErr.Get(), l.Retry(), a.restartNode, "server-error")
 		}},
 		core.Show{When: func() bool { return a.networkErr.Get() != "" && a.serverErr.Get() == "" }, Then: func(cx *core.Scope) core.Node {
-			return a.banner(cx, ui.TintsOf(cx).Warn(), ui.ColorsOf(cx).Warn, lucide.TriangleAlert, l.LinkLocal(),
+			return a.banner(cx, ui.TintsOf(cx).Warn(), core.ColorWarning, lucide.TriangleAlert, l.LinkLocal(),
 				a.networkErr.Get(), "", nil, "network-warning")
 		}},
 	}
 }
 
 // banner is a tinted notice with an optional action.
-func (a *app) banner(cx *core.Scope, tint core.Color, fg func() core.Color, icon func() *core.SVG, title, detail, action string, onAction func(), testID string) core.Node {
+func (a *app) banner(cx *core.Scope, tint, fg core.Color, icon func() *core.SVG, title, detail, action string, onAction func(), testID string) core.Node {
 	colors := ui.ColorsOf(cx)
 	var trailing []core.Node
 	if action != "" && onAction != nil {
@@ -163,10 +162,10 @@ func (a *app) banner(cx *core.Scope, tint core.Color, fg func() core.Color, icon
 		CornerRadius: 10, BorderWidth: 1}, StyleFunc: func() core.Style {
 		return core.Style{Background: tint, BorderColor: ui.Mix(tint, colors.Border(), 0.6)}
 	}, Children: []core.Node{
-		core.View{Style: core.Style{Padding: core.All(4), Margin: core.Edges{Top: 2}}, Children: []core.Node{ui.IconOf(icon, 16, fg)}},
+		core.View{Style: core.Style{Padding: core.All(4), Margin: core.Edges{Top: 2}}, Children: []core.Node{glyph(icon, 16, fg)}},
 		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
-			core.Text{Content: title, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
-			core.Text{Content: detail, Style: ui.TypeCaption, StyleFunc: ui.Colored(fg)},
+			core.Text{Content: title, Style: ui.TypeLabel.Merge(core.Style{Color: core.ColorText})},
+			core.Text{Content: detail, Style: ui.TypeCaption.Merge(core.Style{Color: fg})},
 		}},
 		core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 4}, Children: trailing},
 	}}
@@ -174,13 +173,11 @@ func (a *app) banner(cx *core.Scope, tint core.Color, fg func() core.Color, icon
 
 // devicesHeader heads the device grid.
 func (a *app) devicesHeader(cx *core.Scope) core.Node {
-	colors := ui.ColorsOf(cx)
 	l := locales.For(cx)
 	return core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10, Padding: core.Edges{Top: 4}}, Children: []core.Node{
-		core.Text{Content: l.NearbySection(), Style: core.Style{FontSize: 17, LineHeight: 22, FontWeight: ui.Semibold}, StyleFunc: ui.Colored(colors.Text)},
+		core.Text{Content: l.NearbySection(), Style: core.Style{FontSize: 17, LineHeight: 22, FontWeight: ui.Semibold, Color: core.ColorText}},
 		core.View{Style: core.Style{FlexGrow: 1}},
-		core.Text{ContentFunc: func() string { return l.OnlineCount(onlineCount(a)) }, MaxLines: 1, Style: ui.TypeCaption,
-			StyleFunc: ui.Colored(colors.Muted)},
+		core.Text{ContentFunc: func() string { return l.OnlineCount(onlineCount(a)) }, MaxLines: 1, Style: ui.TypeCaption.Merge(core.Style{Color: core.ColorTextMuted})},
 	}}
 }
 
@@ -247,9 +244,8 @@ func (a *app) deviceCard(cx *core.Scope, d localsend.Device) core.Node {
 			core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10}, Children: []core.Node{
 				deviceTile(cx, deviceIcon(d), up, 40),
 				core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
-					core.Text{Content: device.Alias, MaxLines: 1, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
-					core.Text{Content: model + " · " + deviceTypeLabel(cx, d.DeviceType), MaxLines: 1, Style: core.Style{FontSize: 11},
-						StyleFunc: ui.Colored(colors.Muted)},
+					core.Text{Content: device.Alias, MaxLines: 1, Style: ui.TypeLabel.Merge(core.Style{Color: core.ColorText})},
+					core.Text{Content: model + " · " + deviceTypeLabel(cx, d.DeviceType), MaxLines: 1, Style: core.Style{FontSize: 11, Color: core.ColorTextMuted}},
 				}},
 				ui.IconButton{Icon: lucide.Star, Tint: func() core.Color {
 					if a.favoriteTracked(device.Fingerprint) {
@@ -275,7 +271,7 @@ func (a *app) deviceCard(cx *core.Scope, d localsend.Device) core.Node {
 						return l.Offline()
 					}
 					return l.Online()
-				}, Style: core.Style{FontSize: 11}, StyleFunc: ui.Colored(colors.Muted)},
+				}, Style: core.Style{FontSize: 11, Color: core.ColorTextMuted}},
 				ui.Badge{Text: strings.ToUpper(string(d.Protocol)), VariantFunc: func() ui.BadgeVariant {
 					if d.Protocol == localsend.ProtocolHTTP {
 						return ui.BadgeWarn
@@ -283,7 +279,7 @@ func (a *app) deviceCard(cx *core.Scope, d localsend.Device) core.Node {
 					return ui.BadgeNeutral
 				}},
 				core.View{Style: core.Style{FlexGrow: 1}},
-				ui.IconOf(lucide.ChevronRight, 15, colors.Faint),
+				glyph(lucide.ChevronRight, 15, ui.ColorFaint),
 			}},
 		}}
 }
@@ -297,7 +293,7 @@ func statusDot(cx *core.Scope, color func() core.Color, live func() bool) core.N
 		}
 		return core.Style{Background: color(), Animation: core.KeyframeAnimation{Keyframes: core.KeyframesPing, Duration: 2 * time.Second}}
 	}}
-	return core.View{Style: dot, StyleFunc: ui.Filled(color), Children: []core.Node{ring}}
+	return core.View{Style: dot, StyleFunc: func() core.Style { return core.Style{Background: color()} }, Children: []core.Node{ring}}
 }
 
 // emptyNearby is what shows before a device answers.
@@ -309,9 +305,8 @@ func (a *app) emptyNearby(cx *core.Scope) core.Node {
 		return core.Style{Background: colors.Inset(), BorderColor: colors.Border()}
 	}, Children: []core.Node{
 		deviceTile(cx, lucide.RadioTower, true, 52),
-		core.Text{Content: l.NearbyEmpty(), Style: ui.TypeTitle.Merge(core.Style{TextAlign: core.TextAlignCenter}), StyleFunc: ui.Colored(colors.Text)},
-		core.Text{Content: l.NearbyEmptyDetail(), MaxLines: 3, Style: ui.TypeBody.Merge(core.Style{TextAlign: core.TextAlignCenter, MaxWidth: core.Pt(360)}),
-			StyleFunc: ui.Colored(colors.Muted)},
+		core.Text{Content: l.NearbyEmpty(), Style: ui.TypeTitle.Merge(core.Style{TextAlign: core.TextAlignCenter, Color: core.ColorText})},
+		core.Text{Content: l.NearbyEmptyDetail(), MaxLines: 3, Style: ui.TypeBody.Merge(core.Style{TextAlign: core.TextAlignCenter, MaxWidth: core.Pt(360), Color: core.ColorTextMuted})},
 		ui.Button{Text: l.Refresh(), Icon: lucide.RefreshCw, Variant: ui.ButtonSecondary, OnPress: a.refresh, TestID: "empty-refresh"},
 	}}
 }

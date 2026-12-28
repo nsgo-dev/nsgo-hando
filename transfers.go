@@ -44,9 +44,8 @@ func (a *app) transfersPage(cx *core.Scope) core.Node {
 
 // sectionTitle heads a list with a count.
 func (a *app) sectionTitle(cx *core.Scope, title string, count string) core.Node {
-	colors := ui.ColorsOf(cx)
 	return core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 8, Padding: core.Edges{Top: 2}}, Children: []core.Node{
-		core.Text{Content: title, Style: core.Style{FontSize: 15, LineHeight: 20, FontWeight: ui.Semibold}, StyleFunc: ui.Colored(colors.Text)},
+		core.Text{Content: title, Style: core.Style{FontSize: 15, LineHeight: 20, FontWeight: ui.Semibold, Color: core.ColorText}},
 		ui.Badge{Text: count},
 		core.View{Style: core.Style{FlexGrow: 1}},
 	}}
@@ -134,8 +133,8 @@ func (a *app) transferCard(cx *core.Scope, t *transfer) core.Node {
 	body = append(body, core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 10}, Children: []core.Node{
 		deviceTile(cx, icon, t.Direction == "receive", 38),
 		core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 1}, Children: []core.Node{
-			core.Text{Content: title, MaxLines: 1, Style: ui.TypeLabel, StyleFunc: ui.Colored(colors.Text)},
-			core.Text{Content: detail, MaxLines: 1, Style: core.Style{FontSize: 11}, StyleFunc: ui.Colored(colors.Muted)},
+			core.Text{Content: title, MaxLines: 1, Style: ui.TypeLabel.Merge(core.Style{Color: core.ColorText})},
+			core.Text{Content: detail, MaxLines: 1, Style: core.Style{FontSize: 11, Color: core.ColorTextMuted}},
 		}},
 		ui.Badge{Text: status, Variant: statusVariant(t.Status)},
 	}})
@@ -144,10 +143,9 @@ func (a *app) transferCard(cx *core.Scope, t *transfer) core.Node {
 			ui.Progress{Value: func() float32 { return percent(t.Done, t.Total) }, Label: title, TestID: "transfer-progress"},
 			core.View{Style: core.Style{Direction: core.Row, Gap: 8}, Children: []core.Node{
 				core.Text{ContentFunc: func() string { return formatBytes(t.Done) + " / " + formatBytes(t.Total) },
-					Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums}, StyleFunc: ui.Colored(colors.Muted)},
+					Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums, Color: core.ColorTextMuted}},
 				core.View{Style: core.Style{FlexGrow: 1}},
-				core.Text{ContentFunc: func() string { return formatSpeed(t.Speed) }, Style: core.Style{FontSize: 11},
-					StyleFunc: ui.Colored(colors.Muted)},
+				core.Text{ContentFunc: func() string { return formatSpeed(t.Speed) }, Style: core.Style{FontSize: 11, Color: core.ColorTextMuted}},
 			}},
 		}})
 	} else if t.Status == statusCompleted && t.Direction == "receive" && t.SavedDir != "" {
@@ -155,15 +153,13 @@ func (a *app) transferCard(cx *core.Scope, t *transfer) core.Node {
 		if t.Archive != "" {
 			detail = t.Archive
 		}
-		body = append(body, core.Text{Content: l.SavedTo(detail), MaxLines: 2, Style: core.Style{FontSize: 11},
-			StyleFunc: ui.Colored(colors.Faint)})
+		body = append(body, core.Text{Content: l.SavedTo(detail), MaxLines: 2, Style: core.Style{FontSize: 11, Color: ui.ColorFaint}})
 	}
 	if reason != "" && t.Status != statusCompleted {
-		body = append(body, core.Text{Content: reason, MaxLines: 2, Style: core.Style{FontSize: 11}, StyleFunc: ui.Colored(colors.Danger)})
+		body = append(body, core.Text{Content: reason, MaxLines: 2, Style: core.Style{FontSize: 11, Color: core.ColorDanger}})
 	}
 	body = append(body, core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 6}, Children: []core.Node{
-		core.Text{Content: timestamp(t.Ended, t.Started), Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums},
-			StyleFunc: ui.Colored(colors.Faint)},
+		core.Text{Content: timestamp(t.Ended, t.Started), Style: core.Style{FontSize: 11, FontVariant: core.FontTabularNums, Color: ui.ColorFaint}},
 		core.View{Style: core.Style{FlexGrow: 1}},
 		core.Group(actions),
 	}})
@@ -232,9 +228,8 @@ func (a *app) emptyTransfers(cx *core.Scope) core.Node {
 		return core.Style{Background: colors.Inset(), BorderColor: colors.Border()}
 	}, Children: []core.Node{
 		deviceTile(cx, lucide.ArrowUpDown, false, 52),
-		core.Text{Content: l.NoTransfers(), Style: ui.TypeTitle.Merge(core.Style{TextAlign: core.TextAlignCenter}), StyleFunc: ui.Colored(colors.Text)},
-		core.Text{Content: l.NoTransfersDetail(), MaxLines: 3, Style: ui.TypeBody.Merge(core.Style{TextAlign: core.TextAlignCenter, MaxWidth: core.Pt(360)}),
-			StyleFunc: ui.Colored(colors.Muted)},
+		core.Text{Content: l.NoTransfers(), Style: ui.TypeTitle.Merge(core.Style{TextAlign: core.TextAlignCenter, Color: core.ColorText})},
+		core.Text{Content: l.NoTransfersDetail(), MaxLines: 3, Style: ui.TypeBody.Merge(core.Style{TextAlign: core.TextAlignCenter, MaxWidth: core.Pt(360), Color: core.ColorTextMuted})},
 		ui.Button{Text: l.Nearby(), Icon: lucide.RadioTower, Variant: ui.ButtonSecondary, OnPress: func() { a.page.Set("nearby") }, TestID: "empty-nearby"},
 	}}
 }

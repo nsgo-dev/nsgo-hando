@@ -52,38 +52,32 @@ const settingsRadius core.Points = 22
 // settingsSection is rows on one rounded surface, split by inset lines,
 // under a title and over a note.
 func (a *app) settingsSection(cx *core.Scope, title, note string, rows []core.Node) core.Node {
-	colors := ui.ColorsOf(cx)
 	ts := settingsTypeOf(cx)
 	var body []core.Node
 	for i, row := range rows {
 		if i > 0 {
-			body = append(body, core.View{Style: core.Style{Height: core.Pt(1), Margin: core.Edges{Left: 16}}, StyleFunc: ui.Filled(colors.Line)})
+			body = append(body, core.View{Style: core.Style{Height: core.Pt(1), Margin: core.Edges{Left: 16}, Background: ui.ColorLine}})
 		}
 		body = append(body, row)
 	}
 	var children []core.Node
 	if title != "" {
 		children = append(children, core.Text{Content: title, Role: core.RoleHeader,
-			Style:     core.Style{FontSize: ts.note, LineHeight: ts.note + 5, FontWeight: ui.Medium, Padding: core.Symmetric(0, 16)},
-			StyleFunc: ui.Colored(colors.Muted)})
+			Style: core.Style{FontSize: ts.note, LineHeight: ts.note + 5, FontWeight: ui.Medium, Padding: core.Symmetric(0, 16), Color: core.ColorTextMuted}})
 	}
-	children = append(children, core.View{Style: core.Style{CornerRadius: settingsRadius, BorderCurve: core.BorderCurveContinuous, Overflow: core.Hidden},
-		StyleFunc: ui.Filled(colors.Surface), Children: body})
+	children = append(children, core.View{Style: core.Style{CornerRadius: settingsRadius, BorderCurve: core.BorderCurveContinuous, Overflow: core.Hidden, Background: core.ColorSurface}, Children: body})
 	if note != "" {
-		children = append(children, core.Text{Content: note, Style: core.Style{FontSize: ts.note, LineHeight: ts.note + 5, Padding: core.Symmetric(0, 16)},
-			StyleFunc: ui.Colored(colors.Muted)})
+		children = append(children, core.Text{Content: note, Style: core.Style{FontSize: ts.note, LineHeight: ts.note + 5, Padding: core.Symmetric(0, 16), Color: core.ColorTextMuted}})
 	}
 	return core.View{Style: core.Style{Gap: 7}, Children: children}
 }
 
 // settingsText is a row's title over its detail.
 func (a *app) settingsText(cx *core.Scope, title, detail string) core.Node {
-	colors := ui.ColorsOf(cx)
 	ts := settingsTypeOf(cx)
-	text := []core.Node{core.Text{Content: title, Style: core.Style{FontSize: ts.title, LineHeight: ts.title + 5}, StyleFunc: ui.Colored(colors.Text)}}
+	text := []core.Node{core.Text{Content: title, Style: core.Style{FontSize: ts.title, LineHeight: ts.title + 5, Color: core.ColorText}}}
 	if detail != "" {
-		text = append(text, core.Text{Content: detail, MaxLines: 3, Style: core.Style{FontSize: ts.detail, LineHeight: ts.detail + 4},
-			StyleFunc: ui.Colored(colors.Muted)})
+		text = append(text, core.Text{Content: detail, MaxLines: 3, Style: core.Style{FontSize: ts.detail, LineHeight: ts.detail + 4, Color: core.ColorTextMuted}})
 	}
 	return core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: text}
 }
@@ -105,10 +99,8 @@ func (a *app) settingsRow(cx *core.Scope, title, detail string, control core.Nod
 
 // settingsValue is a row's value at its end, in the secondary color.
 func (a *app) settingsValue(cx *core.Scope, value func() string) core.Node {
-	colors := ui.ColorsOf(cx)
 	ts := settingsTypeOf(cx)
-	return core.Text{ContentFunc: value, MaxLines: 1, Style: core.Style{FontSize: ts.title, FontVariant: core.FontTabularNums},
-		StyleFunc: ui.Colored(colors.Muted)}
+	return core.Text{ContentFunc: value, MaxLines: 1, Style: core.Style{FontSize: ts.title, FontVariant: core.FontTabularNums, Color: core.ColorTextMuted}}
 }
 
 // settingsField is a row whose title is followed by a borderless field
@@ -121,7 +113,7 @@ func (a *app) settingsField(cx *core.Scope, title string, field base.Input, trai
 		return core.Style{Color: colors.Muted(), PlaceholderColor: colors.Faint(), CaretColor: colors.Accent(), SelectionColor: cx.Palette().Selection}
 	}
 	children := []core.Node{
-		core.Text{Content: title, MaxLines: 1, Style: core.Style{FontSize: ts.title, FlexShrink: core.NoShrink}, StyleFunc: ui.Colored(colors.Text)},
+		core.Text{Content: title, MaxLines: 1, Style: core.Style{FontSize: ts.title, FlexShrink: core.NoShrink, Color: core.ColorText}},
 		field,
 	}
 	return core.View{Style: settingsRowStyle(cx), Children: append(children, trailing...)}
@@ -130,7 +122,6 @@ func (a *app) settingsField(cx *core.Scope, title string, field base.Input, trai
 // settingsChoice is a row that picks one of options from a menu, which
 // its value and a pair of chevrons at the row's end open.
 func settingsChoice[T comparable](a *app, cx *core.Scope, title, detail string, options []ui.Option[T], value func() T, change func(T), testID string) core.Node {
-	colors := ui.ColorsOf(cx)
 	ts := settingsTypeOf(cx)
 	label := func() string {
 		v := value()
@@ -147,8 +138,8 @@ func settingsChoice[T comparable](a *app, cx *core.Scope, title, detail string, 
 			TestID: testID + "-" + strconv.Itoa(i)})
 	}
 	face := core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignCenter, Gap: 4}, Children: []core.Node{
-		core.Text{ContentFunc: label, MaxLines: 1, Style: core.Style{FontSize: ts.title}, StyleFunc: ui.Colored(colors.Muted)},
-		ui.IconOf(lucide.ChevronsUpDown, ts.title-3, colors.Muted),
+		core.Text{ContentFunc: label, MaxLines: 1, Style: core.Style{FontSize: ts.title, Color: core.ColorTextMuted}},
+		glyph(lucide.ChevronsUpDown, ts.title-3, core.ColorTextMuted),
 	}}
 	menu := ui.Menu{Trigger: ui.Button{Variant: ui.ButtonGhost}, Face: face, Align: core.AlignEnd, Children: items, Label: title, TestID: testID}
 	// A short list of choices opens at its row, a phone's included, rather than as the sheet the app's compact forms give its dialogs.
@@ -228,7 +219,7 @@ func (a *app) networkSettings(cx *core.Scope) core.Node {
 			}
 			return core.Style{Background: colors.Up()}
 		}},
-		core.Text{ContentFunc: status, MaxLines: 2, Style: core.Style{FontSize: ts.title, FlexGrow: 1, FlexShrink: core.Shrink(1)}, StyleFunc: ui.Colored(colors.Text)},
+		core.Text{ContentFunc: status, MaxLines: 2, Style: core.Style{FontSize: ts.title, FlexGrow: 1, FlexShrink: core.Shrink(1), Color: core.ColorText}},
 		core.Show{When: func() bool { return a.serverErr.Get() != "" }, Then: func(cx *core.Scope) core.Node {
 			return ui.Button{Text: l.Retry(), Variant: ui.ButtonSecondary, Size: ui.SizeSmall, OnPress: a.restartNode, TestID: "retry-server"}
 		}},
@@ -291,7 +282,7 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 		Style:   settingsRowStyle(cx), StyleFunc: func() core.Style { return core.Style{Active: &core.Style{Background: colors.Pressed()}} },
 		Children: []core.Node{
 			core.View{Style: core.Style{FlexGrow: 1, FlexShrink: core.Shrink(1), MinWidth: core.Pt(0), Gap: 2}, Children: []core.Node{
-				core.Text{Content: l.ReceiveFolder(), Style: core.Style{FontSize: ts.title, LineHeight: ts.title + 5}, StyleFunc: ui.Colored(colors.Text)},
+				core.Text{Content: l.ReceiveFolder(), Style: core.Style{FontSize: ts.title, LineHeight: ts.title + 5, Color: core.ColorText}},
 				core.Text{ContentFunc: func() string {
 					s := a.settings.Get()
 					if s.ReceiveFolder != "" {
@@ -301,11 +292,10 @@ func (a *app) receiveSettings(cx *core.Scope) core.Node {
 						return s.ReceiveDir
 					}
 					return defaultReceiveDir(a.cx)
-				}, MaxLines: 2, Style: core.Style{FontSize: ts.detail, LineHeight: ts.detail + 4, FontFamily: ui.Mono}, StyleFunc: ui.Colored(colors.Muted)},
+				}, MaxLines: 2, Style: core.Style{FontSize: ts.detail, LineHeight: ts.detail + 4, FontFamily: ui.Mono, Color: core.ColorTextMuted}},
 			}},
-			core.Text{Content: l.ChooseFolderShort(), MaxLines: 1, TestID: "settings-choose-folder", Style: core.Style{FontSize: ts.title, FlexShrink: core.NoShrink},
-				StyleFunc: ui.Colored(colors.Muted)},
-			ui.IconOf(lucide.ChevronRight, ts.title-2, colors.Faint),
+			core.Text{Content: l.ChooseFolderShort(), MaxLines: 1, TestID: "settings-choose-folder", Style: core.Style{FontSize: ts.title, FlexShrink: core.NoShrink, Color: core.ColorTextMuted}},
+			glyph(lucide.ChevronRight, ts.title-2, ui.ColorFaint),
 		}}
 	return a.settingsSection(cx, l.SettingsReceiving(), l.SettingsReceivingDetail(), []core.Node{
 		a.settingsRow(cx, l.QuickSave(), l.QuickSaveDetail(), ui.Switch{
